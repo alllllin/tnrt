@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>第一课：Tnaruto 的三种网络数据通道</title><style>body{max-width:900px;margin:40px auto;padding:0 20px;background:#10151e;color:#e7edf6;font:17px/1.65 system-ui,sans-serif}h1,h2{color:#8bd5ff}.card{background:#192230;border:1px solid #2c4057;border-radius:12px;padding:18px;margin:16px 0}.flow{font:15px/1.8 ui-monospace,monospace;color:#b9dbff;white-space:pre-wrap}.rule{border-left:4px solid #f7c948;padding-left:16px}.quiz button{margin:6px;padding:8px 12px;border:0;border-radius:7px;cursor:pointer}.answer{display:none;margin-top:10px;color:#b9f5ca}a{color:#8bd5ff}</style></head><body>
+<h1>第一课：先分清“发什么”</h1><p>你的目标不是记住 Fusion API，而是每次新增联网需求时，能先选对数据通道。当前项目只靠三种通道完成战斗同步。</p>
+<div class="card"><h2>1. 输入：客户端说“我想做什么”</h2><p><code>BattleFusionInput</code> 实现 <code>INetworkInput</code>，由 <code>BattleFusionInputCallbacks.OnInput</code> 每个网络 tick 采集。服务器在 <code>BattleFusionServerSimulation.FixedUpdateNetwork</code> 用 <code>TryGetInputForPlayer</code> 读取。</p><p>输入不是结果：按下攻击键不等于攻击命中，更不等于扣血。服务器才决定结果。</p></div>
+<div class="card"><h2>2. 网络状态：服务器公布“世界现在是什么样”</h2><p><code>BattleFusionStateObject</code> 的 <code>[Networked]</code> 属性（阶段、开始 tick、双方角色快照）会被 Fusion 复制。服务器调用 <code>WriteSnapshot</code> 写；客户端调用 <code>ReadSnapshot</code> 读，再由 <code>BattleSceneController.ApplyNetworkSnapshot</code> 驱动显示。</p><p>状态适合“当前值”：血量、位置、动作状态、战斗阶段、结算结果。</p></div>
+<div class="card"><h2>3. RPC：一方请求“请处理这件离散事情”</h2><p><code>RPC_ClientReady</code> 和 <code>RPC_ClientResultAck</code> 都从客户端发往 <code>StateAuthority</code>，并在服务器端检查发送者槽位和当前阶段。RPC 不是权威状态本身；处理完后，真正可见的结果仍应写回网络状态。</p><p>RPC 适合一次性的请求/通知，不适合每 tick 的移动或需要让后来加入者也看见的当前状态。</p></div>
+<div class="card rule"><strong>一条选择规则：</strong><br>“玩家本次意图” → 输入。<br>“所有人应看到的当前事实” → <code>[Networked]</code> 状态。<br>“一次性、需由目标处理的请求” → RPC；目标必须自行验证。</div>
+<h2>在项目中串起来</h2><div class="card flow">按键 → OnInput → BattleFusionInput
+→ 服务器 TryGetInputForPlayer → BattleSession.Tick
+→ WriteSnapshot → [Networked] 复制
+→ 客户端 ReadSnapshot → ApplyNetworkSnapshot → 画面</div>
+<div class="card quiz"><h2>快速自测</h2><p>需求：玩家点了“投降”。服务器要判定此时是否允许投降；允许后所有客户端都应立即看到战斗结束和结果。第一步应选什么通道？</p><button onclick="document.getElementById('a').style.display='block'">显示答案</button><p id="a" class="answer">先用 RPC（或设计为输入里的按钮，取决于它是否是每 tick 的可预测操作）把“请求投降”送到服务器；服务器验证后把 Phase/Outcome 写入 <code>[Networked]</code> 状态。不能只发 RPC 来当最终结果，因为新到达或状态恢复时需要读取当前权威状态。</p></div>
+<p>依据：<a href="https://doc.photonengine.com/fusion/v1/manual/networked-attributes">官方 Networked State 文档</a>、<a href="https://doc.photonengine.com/fusion/v1/manual/rpc">官方 RPC 文档</a>、<a href="https://doc.photonengine.com/fusion/v1/manual/network-input">官方 Input 文档</a>。本课的项目映射已按仓库当前源码核对。</p>
+</body></html>
+

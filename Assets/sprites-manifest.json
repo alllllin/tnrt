@@ -1,0 +1,939 @@
+{
+  "scale": 2,
+  "ppu": 200,
+  "sprites": {
+    "btn_danger": {
+      "w": 240,
+      "h": 160,
+      "px": [
+        120,
+        80
+      ],
+      "src": "svg"
+    },
+    "btn_gold": {
+      "w": 240,
+      "h": 160,
+      "px": [
+        120,
+        80
+      ],
+      "src": "svg"
+    },
+    "btn_icon": {
+      "w": 192,
+      "h": 160,
+      "px": [
+        96,
+        80
+      ],
+      "src": "svg"
+    },
+    "btn_primary": {
+      "w": 240,
+      "h": 160,
+      "px": [
+        120,
+        80
+      ],
+      "src": "svg"
+    },
+    "btn_secondary": {
+      "w": 240,
+      "h": 160,
+      "px": [
+        120,
+        80
+      ],
+      "src": "svg"
+    },
+    "card_back": {
+      "w": 480,
+      "h": 672,
+      "px": [
+        240,
+        336
+      ],
+      "src": "svg"
+    },
+    "chip_bg": {
+      "w": 320,
+      "h": 120,
+      "px": [
+        160,
+        60
+      ],
+      "src": "svg"
+    },
+    "dialog_main": {
+      "w": 400,
+      "h": 400,
+      "px": [
+        200,
+        200
+      ],
+      "src": "svg"
+    },
+    "elem_fire": {
+      "w": 128,
+      "h": 128,
+      "px": [
+        64,
+        64
+      ],
+      "src": "svg"
+    },
+    "elem_ice": {
+      "w": 128,
+      "h": 128,
+      "px": [
+        64,
+        64
+      ],
+      "src": "svg"
+    },
+    "elem_rock": {
+      "w": 128,
+      "h": 128,
+      "px": [
+        64,
+        64
+      ],
+      "src": "svg"
+    },
+    "elem_thunder": {
+      "w": 128,
+      "h": 128,
+      "px": [
+        64,
+        64
+      ],
+      "src": "svg"
+    },
+    "elem_water": {
+      "w": 128,
+      "h": 128,
+      "px": [
+        64,
+        64
+      ],
+      "src": "svg"
+    },
+    "elem_wind": {
+      "w": 128,
+      "h": 128,
+      "px": [
+        64,
+        64
+      ],
+      "src": "svg"
+    },
+    "frame_r3": {
+      "w": 336,
+      "h": 336,
+      "px": [
+        168,
+        168
+      ],
+      "src": "svg"
+    },
+    "frame_r4": {
+      "w": 336,
+      "h": 336,
+      "px": [
+        168,
+        168
+      ],
+      "src": "svg"
+    },
+    "frame_r5": {
+      "w": 336,
+      "h": 336,
+      "px": [
+        168,
+        168
+      ],
+      "src": "svg"
+    },
+    "glow_cyan": {
+      "w": 480,
+      "h": 480,
+      "px": [
+        240,
+        240
+      ],
+      "src": "svg"
+    },
+    "glow_gold": {
+      "w": 480,
+      "h": 480,
+      "px": [
+        240,
+        240
+      ],
+      "src": "svg"
+    },
+    "glow_purple": {
+      "w": 480,
+      "h": 480,
+      "px": [
+        240,
+        240
+      ],
+      "src": "svg"
+    },
+    "icon_add_friend": {
+      "w": 128,
+      "h": 128,
+      "px": [
+        64,
+        64
+      ],
+      "src": "svg"
+    },
+    "icon_arrow_down": {
+      "w": 128,
+      "h": 128,
+      "px": [
+        64,
+        64
+      ],
+      "src": "svg"
+    },
+    "icon_atk": {
+      "w": 128,
+      "h": 128,
+      "px": [
+        64,
+        64
+      ],
+      "src": "svg"
+    },
+    "icon_back": {
+      "w": 128,
+      "h": 128,
+      "px": [
+        64,
+        64
+      ],
+      "src": "svg"
+    },
+    "icon_bag": {
+      "w": 128,
+      "h": 128,
+      "px": [
+        64,
+        64
+      ],
+      "src": "svg"
+    },
+    "icon_cat_all": {
+      "w": 128,
+      "h": 128,
+      "px": [
+        64,
+        64
+      ],
+      "src": "svg"
+    },
+    "icon_cat_consumable": {
+      "w": 128,
+      "h": 128,
+      "px": [
+        64,
+        64
+      ],
+      "src": "svg"
+    },
+    "icon_cat_material": {
+      "w": 128,
+      "h": 128,
+      "px": [
+        64,
+        64
+      ],
+      "src": "svg"
+    },
+    "icon_cat_precious": {
+      "w": 128,
+      "h": 128,
+      "px": [
+        64,
+        64
+      ],
+      "src": "svg"
+    },
+    "icon_cat_quest": {
+      "w": 128,
+      "h": 128,
+      "px": [
+        64,
+        64
+      ],
+      "src": "svg"
+    },
+    "icon_cat_weapon": {
+      "w": 128,
+      "h": 128,
+      "px": [
+        64,
+        64
+      ],
+      "src": "svg"
+    },
+    "icon_check": {
+      "w": 128,
+      "h": 128,
+      "px": [
+        64,
+        64
+      ],
+      "src": "svg"
+    },
+    "icon_close": {
+      "w": 128,
+      "h": 128,
+      "px": [
+        64,
+        64
+      ],
+      "src": "svg"
+    },
+    "icon_def": {
+      "w": 128,
+      "h": 128,
+      "px": [
+        64,
+        64
+      ],
+      "src": "svg"
+    },
+    "icon_display": {
+      "w": 128,
+      "h": 128,
+      "px": [
+        64,
+        64
+      ],
+      "src": "svg"
+    },
+    "icon_dots": {
+      "w": 128,
+      "h": 128,
+      "px": [
+        64,
+        64
+      ],
+      "src": "svg"
+    },
+    "icon_empty": {
+      "w": 128,
+      "h": 128,
+      "px": [
+        64,
+        64
+      ],
+      "src": "svg"
+    },
+    "icon_friend": {
+      "w": 128,
+      "h": 128,
+      "px": [
+        64,
+        64
+      ],
+      "src": "svg"
+    },
+    "icon_gacha": {
+      "w": 128,
+      "h": 128,
+      "px": [
+        64,
+        64
+      ],
+      "src": "svg"
+    },
+    "icon_gem": {
+      "w": 128,
+      "h": 128,
+      "px": [
+        64,
+        64
+      ],
+      "src": "svg"
+    },
+    "icon_globe": {
+      "w": 128,
+      "h": 128,
+      "px": [
+        64,
+        64
+      ],
+      "src": "svg"
+    },
+    "icon_hp": {
+      "w": 128,
+      "h": 128,
+      "px": [
+        64,
+        64
+      ],
+      "src": "svg"
+    },
+    "icon_info": {
+      "w": 128,
+      "h": 128,
+      "px": [
+        64,
+        64
+      ],
+      "src": "svg"
+    },
+    "icon_lock": {
+      "w": 128,
+      "h": 128,
+      "px": [
+        64,
+        64
+      ],
+      "src": "svg"
+    },
+    "icon_mute": {
+      "w": 128,
+      "h": 128,
+      "px": [
+        64,
+        64
+      ],
+      "src": "svg"
+    },
+    "icon_order": {
+      "w": 128,
+      "h": 128,
+      "px": [
+        64,
+        64
+      ],
+      "src": "svg"
+    },
+    "icon_plus": {
+      "w": 128,
+      "h": 128,
+      "px": [
+        64,
+        64
+      ],
+      "src": "svg"
+    },
+    "icon_role": {
+      "w": 128,
+      "h": 128,
+      "px": [
+        64,
+        64
+      ],
+      "src": "svg"
+    },
+    "icon_search": {
+      "w": 128,
+      "h": 128,
+      "px": [
+        64,
+        64
+      ],
+      "src": "svg"
+    },
+    "icon_send": {
+      "w": 128,
+      "h": 128,
+      "px": [
+        64,
+        64
+      ],
+      "src": "svg"
+    },
+    "icon_settings": {
+      "w": 128,
+      "h": 128,
+      "px": [
+        64,
+        64
+      ],
+      "src": "svg"
+    },
+    "icon_sort": {
+      "w": 128,
+      "h": 128,
+      "px": [
+        64,
+        64
+      ],
+      "src": "svg"
+    },
+    "icon_speaker": {
+      "w": 128,
+      "h": 128,
+      "px": [
+        64,
+        64
+      ],
+      "src": "svg"
+    },
+    "icon_star": {
+      "w": 128,
+      "h": 128,
+      "px": [
+        64,
+        64
+      ],
+      "src": "svg"
+    },
+    "icon_warn": {
+      "w": 128,
+      "h": 128,
+      "px": [
+        64,
+        64
+      ],
+      "src": "svg"
+    },
+    "input_focus": {
+      "w": 240,
+      "h": 144,
+      "px": [
+        120,
+        72
+      ],
+      "src": "svg"
+    },
+    "input_main": {
+      "w": 240,
+      "h": 144,
+      "px": [
+        120,
+        72
+      ],
+      "src": "svg"
+    },
+    "item_badge": {
+      "w": 128,
+      "h": 128,
+      "px": [
+        64,
+        64
+      ],
+      "src": "svg"
+    },
+    "item_bento": {
+      "w": 128,
+      "h": 128,
+      "px": [
+        64,
+        64
+      ],
+      "src": "svg"
+    },
+    "item_bow_frost": {
+      "w": 128,
+      "h": 128,
+      "px": [
+        64,
+        64
+      ],
+      "src": "svg"
+    },
+    "item_crystal_dust": {
+      "w": 128,
+      "h": 128,
+      "px": [
+        64,
+        64
+      ],
+      "src": "svg"
+    },
+    "item_dagger_wind": {
+      "w": 128,
+      "h": 128,
+      "px": [
+        64,
+        64
+      ],
+      "src": "svg"
+    },
+    "item_drink": {
+      "w": 128,
+      "h": 128,
+      "px": [
+        64,
+        64
+      ],
+      "src": "svg"
+    },
+    "item_feather": {
+      "w": 128,
+      "h": 128,
+      "px": [
+        64,
+        64
+      ],
+      "src": "svg"
+    },
+    "item_flame_core": {
+      "w": 128,
+      "h": 128,
+      "px": [
+        64,
+        64
+      ],
+      "src": "svg"
+    },
+    "item_gs_tide": {
+      "w": 128,
+      "h": 128,
+      "px": [
+        64,
+        64
+      ],
+      "src": "svg"
+    },
+    "item_hourglass": {
+      "w": 128,
+      "h": 128,
+      "px": [
+        64,
+        64
+      ],
+      "src": "svg"
+    },
+    "item_ice_crystal": {
+      "w": 128,
+      "h": 128,
+      "px": [
+        64,
+        64
+      ],
+      "src": "svg"
+    },
+    "item_ore_thunder": {
+      "w": 128,
+      "h": 128,
+      "px": [
+        64,
+        64
+      ],
+      "src": "svg"
+    },
+    "item_potion_hp": {
+      "w": 128,
+      "h": 128,
+      "px": [
+        64,
+        64
+      ],
+      "src": "svg"
+    },
+    "item_scroll": {
+      "w": 128,
+      "h": 128,
+      "px": [
+        64,
+        64
+      ],
+      "src": "svg"
+    },
+    "item_shard": {
+      "w": 128,
+      "h": 128,
+      "px": [
+        64,
+        64
+      ],
+      "src": "svg"
+    },
+    "item_staff_star": {
+      "w": 128,
+      "h": 128,
+      "px": [
+        64,
+        64
+      ],
+      "src": "svg"
+    },
+    "item_sword_fiye": {
+      "w": 128,
+      "h": 128,
+      "px": [
+        64,
+        64
+      ],
+      "src": "svg"
+    },
+    "logo_void": {
+      "w": 192,
+      "h": 192,
+      "px": [
+        96,
+        96
+      ],
+      "src": "svg"
+    },
+    "panel_card": {
+      "w": 240,
+      "h": 240,
+      "px": [
+        120,
+        120
+      ],
+      "src": "svg"
+    },
+    "panel_dark": {
+      "w": 280,
+      "h": 280,
+      "px": [
+        140,
+        140
+      ],
+      "src": "svg"
+    },
+    "panel_main": {
+      "w": 320,
+      "h": 320,
+      "px": [
+        160,
+        160
+      ],
+      "src": "svg"
+    },
+    "panel_sub": {
+      "w": 280,
+      "h": 280,
+      "px": [
+        140,
+        140
+      ],
+      "src": "svg"
+    },
+    "scroll_thumb": {
+      "w": 28,
+      "h": 240,
+      "px": [
+        14,
+        120
+      ],
+      "src": "svg"
+    },
+    "scroll_track": {
+      "w": 28,
+      "h": 240,
+      "px": [
+        14,
+        120
+      ],
+      "src": "svg"
+    },
+    "slider_fill": {
+      "w": 320,
+      "h": 48,
+      "px": [
+        160,
+        24
+      ],
+      "src": "svg"
+    },
+    "slider_knob": {
+      "w": 80,
+      "h": 80,
+      "px": [
+        40,
+        40
+      ],
+      "src": "svg"
+    },
+    "slider_track": {
+      "w": 320,
+      "h": 48,
+      "px": [
+        160,
+        24
+      ],
+      "src": "svg"
+    },
+    "tab_off": {
+      "w": 240,
+      "h": 136,
+      "px": [
+        120,
+        68
+      ],
+      "src": "svg"
+    },
+    "tab_on": {
+      "w": 240,
+      "h": 136,
+      "px": [
+        120,
+        68
+      ],
+      "src": "svg"
+    },
+    "toast_bg": {
+      "w": 320,
+      "h": 128,
+      "px": [
+        160,
+        64
+      ],
+      "src": "svg"
+    },
+    "toggle_off": {
+      "w": 200,
+      "h": 100,
+      "px": [
+        100,
+        50
+      ],
+      "src": "svg"
+    },
+    "toggle_on": {
+      "w": 200,
+      "h": 100,
+      "px": [
+        100,
+        50
+      ],
+      "src": "svg"
+    },
+    "gacha_banner": {
+      "w": 1536,
+      "h": 1024,
+      "src": "img"
+    },
+    "hero_canglan": {
+      "w": 1024,
+      "h": 1536,
+      "src": "img"
+    },
+    "hero_fiye": {
+      "w": 1024,
+      "h": 1536,
+      "src": "img"
+    },
+    "hero_minglei": {
+      "w": 1024,
+      "h": 1536,
+      "src": "img"
+    },
+    "hero_shuangjian": {
+      "w": 1024,
+      "h": 1536,
+      "src": "img"
+    },
+    "hero_suchao": {
+      "w": 1024,
+      "h": 1536,
+      "src": "img"
+    },
+    "hero_xuanyan": {
+      "w": 1024,
+      "h": 1536,
+      "src": "img"
+    },
+    "lobby_bg": {
+      "w": 1536,
+      "h": 1024,
+      "src": "img"
+    }
+  },
+  "slices": {
+    "btn_icon": {
+      "top": 16,
+      "right": 16,
+      "bottom": 16,
+      "left": 16
+    },
+    "chip_bg": {
+      "top": 0,
+      "right": 30,
+      "bottom": 0,
+      "left": 30
+    },
+    "btn_gold": {
+      "top": 18,
+      "right": 18,
+      "bottom": 18,
+      "left": 18
+    },
+    "btn_primary": {
+      "top": 18,
+      "right": 18,
+      "bottom": 18,
+      "left": 18
+    },
+    "panel_dark": {
+      "top": 26,
+      "right": 26,
+      "bottom": 26,
+      "left": 26
+    },
+    "panel_card": {
+      "top": 16,
+      "right": 16,
+      "bottom": 16,
+      "left": 16
+    },
+    "panel_main": {
+      "top": 34,
+      "right": 34,
+      "bottom": 34,
+      "left": 34
+    },
+    "btn_secondary": {
+      "top": 16,
+      "right": 16,
+      "bottom": 16,
+      "left": 16
+    },
+    "input_main": {
+      "top": 12,
+      "right": 12,
+      "bottom": 12,
+      "left": 12
+    },
+    "slider_track": {
+      "top": 0,
+      "right": 12,
+      "bottom": 0,
+      "left": 12
+    },
+    "slider_fill": {
+      "top": 0,
+      "right": 12,
+      "bottom": 0,
+      "left": 12
+    },
+    "toggle_on": {
+      "top": 0,
+      "right": 25,
+      "bottom": 0,
+      "left": 25
+    },
+    "toggle_off": {
+      "top": 0,
+      "right": 25,
+      "bottom": 0,
+      "left": 25
+    },
+    "btn_danger": {
+      "top": 16,
+      "right": 16,
+      "bottom": 16,
+      "left": 16
+    },
+    "dialog_main": {
+      "top": 44,
+      "right": 44,
+      "bottom": 44,
+      "left": 44
+    }
+  }
+}

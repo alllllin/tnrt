@@ -1,0 +1,10 @@
+{
+  "TotalVersion": 2,
+  "ConfigEntries": [
+    {
+      "ConfigId": "TestItemConfig",
+      "AssetPath": "Configs/TestItemConfig_V2",
+      "Version": 2
+    }
+  ]
+}

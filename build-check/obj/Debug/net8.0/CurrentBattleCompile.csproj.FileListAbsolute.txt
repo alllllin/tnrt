@@ -1,0 +1,11 @@
+D:\game explore\Tnaruto\build-check\bin\CurrentBattle\net8.0\CurrentBattleCompile.deps.json
+D:\game explore\Tnaruto\build-check\bin\CurrentBattle\net8.0\CurrentBattleCompile.dll
+D:\game explore\Tnaruto\build-check\bin\CurrentBattle\net8.0\CurrentBattleCompile.pdb
+D:\game explore\Tnaruto\build-check\obj\Debug\net8.0\CurrentBattleCompile.GeneratedMSBuildEditorConfig.editorconfig
+D:\game explore\Tnaruto\build-check\obj\Debug\net8.0\CurrentBattleCompile.AssemblyInfoInputs.cache
+D:\game explore\Tnaruto\build-check\obj\Debug\net8.0\CurrentBattleCompile.AssemblyInfo.cs
+D:\game explore\Tnaruto\build-check\obj\Debug\net8.0\CurrentBattleCompile.csproj.CoreCompileInputs.cache
+D:\game explore\Tnaruto\build-check\obj\Debug\net8.0\CurrentBattleCompile.dll
+D:\game explore\Tnaruto\build-check\obj\Debug\net8.0\refint\CurrentBattleCompile.dll
+D:\game explore\Tnaruto\build-check\obj\Debug\net8.0\CurrentBattleCompile.pdb
+D:\game explore\Tnaruto\build-check\obj\Debug\net8.0\ref\CurrentBattleCompile.dll

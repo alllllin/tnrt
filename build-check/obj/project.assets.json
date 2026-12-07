@@ -1,0 +1,96 @@
+{
+  "version": 3,
+  "targets": {
+    "net8.0": {
+      "HfsmCoreCompile/1.0.0": {
+        "type": "project",
+        "framework": ".NETCoreApp,Version=v8.0",
+        "compile": {
+          "bin/placeholder/HfsmCoreCompile.dll": {}
+        },
+        "runtime": {
+          "bin/placeholder/HfsmCoreCompile.dll": {}
+        }
+      }
+    }
+  },
+  "libraries": {
+    "HfsmCoreCompile/1.0.0": {
+      "type": "project",
+      "path": "HfsmCoreCompile.csproj",
+      "msbuildProject": "HfsmCoreCompile.csproj"
+    }
+  },
+  "projectFileDependencyGroups": {
+    "net8.0": [
+      "HfsmCoreCompile >= 1.0.0"
+    ]
+  },
+  "packageFolders": {
+    "C:\\Users\\28308\\.nuget\\packages\\": {}
+  },
+  "project": {
+    "version": "1.0.0",
+    "restore": {
+      "projectUniqueName": "D:\\game explore\\Tnaruto\\build-check\\HfsmCoreSmoke.csproj",
+      "projectName": "HfsmCoreSmoke",
+      "projectPath": "D:\\game explore\\Tnaruto\\build-check\\HfsmCoreSmoke.csproj",
+      "packagesPath": "C:\\Users\\28308\\.nuget\\packages\\",
+      "outputPath": "D:\\game explore\\Tnaruto\\build-check\\obj\\",
+      "projectStyle": "PackageReference",
+      "configFilePaths": [
+        "C:\\Users\\28308\\AppData\\Roaming\\NuGet\\NuGet.Config",
+        "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
+      ],
+      "originalTargetFrameworks": [
+        "net8.0"
+      ],
+      "sources": {
+        "C:\\Program Files (x86)\\Microsoft SDKs\\NuGetPackages\\": {},
+        "https://api.nuget.org/v3/index.json": {}
+      },
+      "frameworks": {
+        "net8.0": {
+          "targetAlias": "net8.0",
+          "projectReferences": {
+            "D:\\game explore\\Tnaruto\\build-check\\HfsmCoreCompile.csproj": {
+              "projectPath": "D:\\game explore\\Tnaruto\\build-check\\HfsmCoreCompile.csproj"
+            }
+          }
+        }
+      },
+      "warningProperties": {
+        "warnAsError": [
+          "NU1605"
+        ]
+      },
+      "restoreAuditProperties": {
+        "enableAudit": "true",
+        "auditLevel": "low",
+        "auditMode": "direct"
+      }
+    },
+    "frameworks": {
+      "net8.0": {
+        "targetAlias": "net8.0",
+        "imports": [
+          "net461",
+          "net462",
+          "net47",
+          "net471",
+          "net472",
+          "net48",
+          "net481"
+        ],
+        "assetTargetFallback": true,
+        "warn": true,
+        "frameworkReferences": {
+          "Microsoft.NETCore.App": {
+            "privateAssets": "all"
+          }
+        },
+        "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\8.0.302/PortableRuntimeIdentifierGraph.json"
+      }
+    }
+  }
+}

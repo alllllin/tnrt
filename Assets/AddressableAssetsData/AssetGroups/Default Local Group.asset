@@ -1,0 +1,80 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bbb281ee3bf0b054c82ac2347e9e782c, type: 3}
+  m_Name: Default Local Group
+  m_EditorClassIdentifier: 
+  m_GroupName: Default Local Group
+  m_Data:
+    m_SerializedData: []
+  m_GUID: 21193d8987349ac4481586849ff3a405
+  m_SerializeEntries:
+  - m_GUID: 024a337dbbd970a469ba64d74834887c
+    m_Address: TestSceneB
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 1cdd07921ecabe942b742e5f82a4d02c
+    m_Address: Assets/prefab/TestCube.prefa
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 23836cf6f1edfc143b715ac156db12a4
+    m_Address: MatchUI
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 2a5d698a478f1af4ba9c0b73e92cc692
+    m_Address: Assets/UI/Sprites/item_crystal_dust.png
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 2e18489bab0dc254790d350d88847a63
+    m_Address: Assets/UI/Sprites/item_feather.png
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 336129c2efcdba14d87905dcda0b5aa0
+    m_Address: MainHall
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 4166e7fa30b73e3469881b83c342b2fc
+    m_Address: TestSceneA
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 4b9b68f22a2f9044abd933d9f8f442b0
+    m_Address: LoginUI
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 6b69a016c5b884dafa946b5dffb25658
+    m_Address: Assets/RiftUI/GeneratedSprites/baked_f9250a6c482b14bb2e09.png
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 78343ae6fa2845d47acabf3ee97b6367
+    m_Address: Battle
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: e75ab40da60e6a046a290cefabc807af
+    m_Address: Assets/UI/Sprites/item_hourglass.png
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  m_ReadOnly: 0
+  m_Settings: {fileID: 11400000, guid: 145c9c2610a3f794b90fd32e3a938dad, type: 2}
+  m_SchemaSet:
+    m_Schemas:
+    - {fileID: 11400000, guid: 9929b12064874ef4fab71164e7a05ec7, type: 2}
+    - {fileID: 11400000, guid: 80fc8ddfdc898c44ca3f4104ebc12044, type: 2}

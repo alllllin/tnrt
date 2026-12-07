@@ -1,0 +1,7 @@
+1、dispose中的_isDisposed可能会引发问题
+2、CancelCurrentSwitch依赖SceneLoader的回调来复位_isSwitching，如果要修改sceneloader需要同步想到cancelcurrentswitch
+3、onfailed里的失败兜底出现了就去修复代码，这不是我们代码正常该走的逻辑。
+# 这个已经修了：事件回调中禁止同步调用ChangeState
+
+StartProcedure加入的是初始化场景，而初始化场景就是游戏最开始的场景
+6、init不要重复调用

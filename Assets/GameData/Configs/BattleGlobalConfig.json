@@ -1,0 +1,12 @@
+[
+  {
+    "Id": 1,
+    "Jifei0DurationSeconds": 0.10,
+    "Jifei1DurationSeconds": 0.12,
+    "Jifei2DurationSeconds": 0.16,
+    "SubstitutionTriggerDistanceXZ": 8.0,
+    "SubstitutionBehindOffsetX": 3.0,
+    "SubstitutionCooldownSeconds": 15.0,
+    "SubstitutionInvincibilityDurationSeconds": 1.0
+  }
+]

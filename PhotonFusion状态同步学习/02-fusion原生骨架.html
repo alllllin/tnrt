@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>第二课：Fusion 原生骨架</title><style>body{max-width:920px;margin:36px auto;padding:0 20px;background:#10151e;color:#e7edf6;font:17px/1.65 system-ui,sans-serif}h1,h2{color:#8bd5ff}.card{background:#192230;border:1px solid #2c4057;border-radius:12px;padding:18px;margin:16px 0}.fusion{border-left:4px solid #62d9a5}.project{border-left:4px solid #f7c948}.code{font:15px/1.7 ui-monospace,monospace;white-space:pre-wrap;color:#c5e1ff}.answer{display:none;color:#b9f5ca}.tag{font-size:.8em;color:#9caec2}</style></head><body>
+<h1>第二课：先学 Fusion，再看项目</h1>
+<p>本课只建立 Fusion 的骨架。判断标准：看到 Tnaruto 的类名时，你能说出“这是 Fusion 原生概念”还是“这是项目对 Fusion 的包装”。</p>
+<div class="card fusion"><h2>Fusion 原生的四个核心对象</h2>
+<p><b>NetworkRunner</b>：运行网络模拟、推进 tick、连接会话。它是网络世界的运行时入口。</p>
+<p><b>NetworkObject</b>：可被 Fusion 生成、识别和复制的网络对象容器。Prefab 通常必须包含它。</p>
+<p><b>NetworkBehaviour</b>：挂在 NetworkObject 上、参与 Fusion 模拟并声明网络属性/RPC 的脚本基类。</p>
+<p><b>SimulationBehaviour</b>：参与 Runner 模拟生命周期但不一定是一个可复制网络对象的行为基类；服务器模拟器常用它。</p>
+</div>
+<div class="card fusion"><h2>Fusion 的运行时顺序</h2><div class="code">NetworkRunner.StartGame(...)
+  -> Runner 建立/加入网络会话
+  -> Runner 每个 tick 推进模拟
+  -> NetworkBehaviour.FixedUpdateNetwork()
+  -> Fusion 收集并复制 [Networked] 状态
+  -> 其他端的网络状态缓冲更新</div><p>这里的“每 tick”是 Fusion 的网络模拟时钟，不等于 Unity 的每一次 <code>Update()</code>。后面会单独学习 tick 与 Unity 帧的差异。</p></div>
+<div class="card fusion"><h2>权限：谁能写状态</h2><p><b>State Authority</b> 是某个网络对象状态的权威拥有者。服务器模式下，服务器通常拥有状态权威。<code>HasStateAuthority</code> 是脚本运行时的检查方式。</p><p>因此 Tnaruto 的 <code>WriteSnapshot</code> 先检查 <code>HasStateAuthority</code>：这不是业务习惯，而是把“只有权威端能写最终状态”落实到代码。</p></div>
+<div class="card project"><h2>映射回 Tnaruto：哪些不是 Fusion 自带的</h2><p><code>BattleFusionStateObject</code>、<code>BattleFusionInput</code>、<code>BattleFusionServerSimulation</code>、<code>BattleSession</code>、<code>BattleStateSnapshot</code> 都是项目代码。</p><p>其中它们分别<b>使用</b> Fusion 的 <code>NetworkBehaviour</code>、<code>INetworkInput</code>、<code>SimulationBehaviour</code>、Runner tick 和 <code>[Networked]</code>；但类名、战斗字段、快照转换和战斗规则都不是 Fusion 提供的。</p><p>一句话：Fusion 提供“网络模拟的骨架和传输机制”，Tnaruto 决定“战斗状态长什么样、什么时候推进、如何解释”。</p></div>
+<div class="card"><h2>阅读源码时的标记法</h2><p>遇到一个符号，先问两次：</p><ol><li>它是否来自 <code>Fusion</code> 命名空间或 Fusion 基类/接口？若是，它是机制。</li><li>它是否包含 Battle 前缀、战斗枚举或业务转换？若是，它是项目模型。</li></ol><p>一个类可以同时包含两者：<code>BattleFusionStateObject</code> 就是“项目模型 + Fusion 机制”的适配层。</p></div>
+<div class="card"><h2>练习：不看答案先判断</h2><p>请判断下列各项是 Fusion 原生、项目自定义，还是“项目使用 Fusion 的组合”：<br>① <code>NetworkRunner</code>　② <code>BattleFusionInput</code>　③ <code>FixedUpdateNetwork</code>　④ <code>BattleSession.Tick</code>　⑤ <code>BattleFusionStateObject</code></p><button onclick="document.getElementById('a').style.display='block'">显示答案</button><p id="a" class="answer">答案：① Fusion 原生类；② 项目自定义的 Fusion 输入适配结构；③ Fusion 生命周期方法；④ 项目业务模拟；⑤ 项目自定义但组合了 Fusion 的 NetworkBehaviour、[Networked] 和 RPC。</p></div>
+<p class="tag">依据：Photon Fusion 1 官方 Manual（<a href="https://doc.photonengine.com/fusion/v1">总入口</a>、<a href="https://doc.photonengine.com/fusion/v1/manual/network-object">Network Object</a>、<a href="https://doc.photonengine.com/fusion/v1/manual/network-behaviour">Network Behaviour</a>）。</p>
+</body></html>

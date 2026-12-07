@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tnaruto 热更新学习课 01</title>
+  <style>
+    :root { --bg:#f4f6f8; --ink:#17202a; --muted:#536170; --line:#d9e0e7; --blue:#155eef; --green:#087443; --orange:#b54708; --red:#b42318; --panel:#fff; }
+    * { box-sizing:border-box; }
+    body { margin:0; color:var(--ink); background:var(--bg); font:16px/1.65 system-ui,-apple-system,"Segoe UI","Microsoft YaHei",sans-serif; }
+    main { max-width:1080px; margin:0 auto; padding:32px 20px 64px; }
+    h1 { margin:0 0 8px; font-size:clamp(28px,5vw,46px); line-height:1.15; }
+    h2 { margin-top:42px; padding-top:18px; border-top:1px solid var(--line); }
+    h3 { margin-bottom:6px; }
+    p { max-width:82ch; }
+    .eyebrow { color:var(--blue); font-weight:700; letter-spacing:.04em; }
+    .lede { color:var(--muted); font-size:18px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:14px; }
+    .panel { background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:18px; }
+    .flow { display:grid; grid-template-columns:repeat(5,1fr); gap:8px; align-items:stretch; }
+    .step { background:#eef4ff; border:1px solid #b8ccff; border-radius:6px; padding:12px; font-weight:650; }
+    .step small { display:block; color:var(--muted); font-weight:400; margin-top:4px; }
+    .arrow { align-self:center; text-align:center; color:var(--blue); font-size:22px; }
+    code { background:#edf0f3; border-radius:4px; padding:2px 5px; font-size:.92em; }
+    pre { overflow:auto; background:#17202a; color:#edf2f7; border-radius:8px; padding:16px; }
+    .ok { border-left:4px solid var(--green); } .warn { border-left:4px solid var(--orange); } .risk { border-left:4px solid var(--red); }
+    .tag { display:inline-block; margin:2px 4px 2px 0; padding:2px 8px; border-radius:999px; background:#edf0f3; color:var(--muted); font-size:13px; }
+    button { border:1px solid #9db6e8; background:#fff; color:#174ea6; padding:9px 12px; border-radius:6px; cursor:pointer; font:inherit; }
+    button:hover { background:#eef4ff; } .answer { display:none; margin-top:12px; }
+    .answer.show { display:block; } a { color:#155eef; }
+    @media (max-width:760px) { .flow { grid-template-columns:1fr; } .arrow { transform:rotate(90deg); } }
+  </style>
+</head>
+<body>
+<main>
+  <div class="eyebrow">TNARUTO · 学习课 01 · 以当前仓库为证据</div>
+  <h1>HybridCLR + Addressables 是怎样完成热更新的？</h1>
+  <p class="lede">一句话：HybridCLR 负责“让已经打进包里的运行时能够执行新的 C# 程序集”，Addressables 负责“找到、下载、缓存和校验这个程序集以及它依赖的资源”。两者组合起来，才形成完整热更新。</p>
+
+  <h2>1. 先建立正确心智模型</h2>
+  <div class="flow">
+    <div class="step">玩家包<small>IL2CPP / AOT / Bootstrap</small></div><div class="arrow">→</div>
+    <div class="step">Catalog<small>Key → Location → Bundle</small></div><div class="arrow">→</div>
+    <div class="step">远程 DLL<small>TextAsset.bytes</small></div>
+    <div class="step">Assembly.Load<small>加载到当前进程内存</small></div><div class="arrow">→</div>
+    <div class="step">Hotfix 入口<small>调用新逻辑</small></div>
+  </div>
+  <p>注意：这不是修改已经运行的方法，而是启动时先下载并加载一份新的程序集，然后让 AOT 代码把控制权交给它。程序集一旦加载，通常要重启应用才能切换到另一份版本。</p>
+
+  <h2>2. HybridCLR 解决什么问题</h2>
+  <div class="grid">
+    <section class="panel"><h3>AOT 程序集</h3><p>IL2CPP 把它们提前转换为本地代码，负责启动、平台能力、更新器、稳定接口和兜底逻辑。它必须随安装包发布。</p></section>
+    <section class="panel"><h3>Hotfix 程序集</h3><p>用独立 asmdef 编译成 DLL，发布后通过资源系统传输。当前项目的 <code>Hotfix.asmdef</code> 只引用稳定的 <code>HotfixGameplayContracts</code>。</p></section>
+    <section class="panel"><h3>AOT 元数据</h3><p>当热更代码使用了 AOT 中没有为某些泛型实例准备好的信息时，HybridCLR 需要额外的元数据 DLL。它不是热更逻辑 DLL，必须先加载。</p></section>
+  </div>
+  <p>当前加载器在 <code>HybridCLRLoader.LoadHotfixCode</code> 中先调用 <code>RuntimeApi.LoadMetadataForAOTAssembly</code>，再调用 <code>Assembly.Load</code>。项目当前的 <code>AotMetadataKey</code> 是 <code>null</code>，说明暂时没有接入元数据资源；简单 Demo 可能没问题，泛型变复杂后不能继续假设它永远不需要。</p>
+
+  <h2>3. Addressables 解决什么问题</h2>
+  <div class="grid">
+    <section class="panel"><h3>Catalog</h3><p>运行时索引，不是资源本身。它告诉 Addressables 某个 Key 对应哪个内部地址、哪个 bundle、下载地址、hash 和依赖。</p></section>
+    <section class="panel"><h3>Group</h3><p>决定资源怎样打包、是否进入首包、从本地还是远程 LoadPath 读取、是否参与内容更新。</p></section>
+    <section class="panel"><h3>Cache</h3><p>下载后的 bundle 按 hash 缓存。新 hash 会下载新文件，旧版本可以继续留在缓存中，直到清理策略移除。</p></section>
+  </div>
+  <pre>CheckForCatalogUpdates
+        ↓
+UpdateCatalogs
+        ↓
+GetDownloadSizeAsync(["HotfixDll"])
+        ↓
+DownloadDependenciesAsync(["HotfixDll"])
+        ↓
+LoadAssetAsync&lt;TextAsset&gt;("HotfixDll")
+        ↓
+TextAsset.bytes → HybridCLR</pre>
+  <p>当前项目的 <code>RemoteHotfixGroup</code> 确实把地址 <code>HotfixDll</code> 放在远程 group，schema 的 LoadPath 使用 <code>Remote.LoadPath</code>。这部分是“资源可远程交付”的基础。</p>
+
+  <h2>4. 当前项目的真实执行链路</h2>
+  <ol>
+    <li><code>GameInitializer.BeginLaunch()</code> 调用 <code>HotUpdateManager.StartUpdate()</code>。</li>
+    <li><code>AddressablesUpdater.CheckForUpdateAsync()</code> 查询并更新 catalog，再计算指定 Key 的下载大小。</li>
+    <li>有 catalog 更新时，<code>ExecuteUpdateAsync()</code> 下载 DLL 所在 bundle；没有更新时，当前实现直接跳过显式下载。</li>
+    <li><code>LoadDllBytesAsync()</code> 把 Addressables 的 <code>TextAsset</code> 转为字节数组并释放句柄。</li>
+    <li><code>HybridCLRLoader.LoadHotfixCode()</code> 加载 AOT 元数据和 Hotfix 程序集。</li>
+    <li>只有入口名非空时，<code>InvokeEntryMethod()</code> 才反射调用入口。</li>
+    <li>成功或失败后，<code>GameInitializer</code> 都继续配置、存档、网络和认证初始化。</li>
+  </ol>
+
+  <h2>5. 现在最关键的项目问题</h2>
+  <section class="panel warn"><strong>入口没有接通。</strong> <code>GameLaunchSettings.HotfixEntryTypeName</code> 和 <code>HotfixEntryMethodName</code> 当前都是空字符串。因此正式启动会尝试加载 DLL，但不会执行 <code>Hotfix.HotfixEntry.Run()</code>。测试脚本使用了正确的 <code>Hotfix.HotfixEntry / Run</code>，两条链路不一致。</section>
+  <section class="panel risk"><strong>一键构建没有产出完整发布物。</strong> <code>HotUpdateBuildTool.cs</code> 中 Addressables 构建、版本递增和归档代码被注释。现在“编译并复制 DLL”不等于“生成可发布的 catalog、hash 和 bundle”。</section>
+  <section class="panel warn"><strong>CDN 参数没有生效。</strong> <code>StartUpdate(cdnRootUrl, ...)</code> 接收了 CDN 地址，但没有设置 Addressables 的 Remote.LoadPath；当前真正使用的是 settings 中的 profile 值。</section>
+  <section class="panel warn"><strong>配置目前不是同一条远程热更链。</strong> <code>fordata</code> group 的 bundled schema 使用 Local.LoadPath。仅修改 JSON 并重建工程内资源，不能让已经安装的客户端从 CDN 得到新配置；要热更配置，应放到远程 group 或使用独立配置分发通道。</section>
+  <section class="panel risk"><strong>“没有 catalog 更新”不一定等于“无需下载”。</strong> 新安装或缓存被清理的客户端可能没有 bundle，但当前检查分支直接返回无更新，下载大小和进度就不准确；加载时可能隐式下载。</section>
+
+  <h2>6. 推荐的可发布设计</h2>
+  <div class="grid">
+    <section class="panel ok"><h3>稳定层</h3><p>Bootstrap、更新器、版本协议、错误兜底、日志、AOT 接口和 <code>HotfixGameplayContracts</code> 放在 AOT。它们不能依赖 Hotfix。</p></section>
+    <section class="panel ok"><h3>玩法层</h3><p>每个可独立发布的玩法使用 Hotfix asmdef。通过稳定接口、数据结构和事件与 AOT 交互，不把 AOT 代码直接引用到 Hotfix 具体类型。</p></section>
+    <section class="panel ok"><h3>内容层</h3><p>代码 DLL、AOT 元数据、配置、Prefab、图集分别按更新频率和依赖关系分 group。远程 group 使用稳定 Key，发布 catalog 和 bundle 时保持同一版本。</p></section>
+  </div>
+  <p>一次正式发布应当是一个不可拆分的版本单元：</p>
+  <pre>源码变更
+  → CompileDll
+  → Generate/AOT 元数据
+  → 复制 DLL 和元数据为 Addressables TextAsset
+  → 构建 Addressables catalog + hash + bundles
+  → 生成 version manifest（代码/资源/最低客户端/协议）
+  → 上传到版本目录
+  → 真机冷启动、断网、断点重试、缓存命中、回滚验证</pre>
+  <p>版本 manifest 要表达“代码版本和内容版本必须兼容”。Addressables 的 catalog hash 只能回答资源是否变化，不能替代你的业务版本、最低客户端版本和回滚策略。</p>
+
+  <h2>7. 优化顺序</h2>
+  <ol>
+    <li>先接通正式入口，明确 <code>Hotfix.HotfixEntry.Run</code> 是否是启动契约。</li>
+    <li>让构建工具真正生成 AOT 元数据、Addressables 内容、版本 manifest 和可上传目录。</li>
+    <li>显式初始化 Addressables；把“catalog 更新”和“指定 Key 需要下载”分开判断。</li>
+    <li>为更新流程加入取消、超时、重试退避、磁盘空间、签名/hash 校验和失败回退。</li>
+    <li>不要用全局 <code>Caching.ClearCache()</code> 作为正常回滚方案；按 Addressables 内容版本清理，并认识到已加载 Assembly 无法在当前进程卸载。</li>
+    <li>配置模块增加异步预热和原子替换，避免 <code>WaitForCompletion()</code> 在 Addressables 回调中重入。</li>
+    <li>用独立测试覆盖：无网、catalog 更新失败、bundle 损坏、DLL 不匹配、入口异常、缓存命中和新装首次下载。</li>
+  </ol>
+
+  <h2>8. 课后小测验</h2>
+  <div class="panel">
+    <h3>问题 A</h3><p>为什么“把 Hotfix.dll 放进远程 bundle”还不够？客户端怎样知道它的新地址和新 bundle？</p>
+    <button onclick="show('a')">显示参考答案</button><div id="a" class="answer ok">需要发布并更新 catalog。catalog 把稳定 Key 映射到新 location、bundle、hash 和依赖；客户端先发现 catalog 变化，再按 Key 计算并下载依赖。</div>
+    <h3>问题 B</h3><p>如果把 <code>HotfixGameplayContracts</code> 也放到 Hotfix DLL 里，会有什么风险？</p>
+    <button onclick="show('b')">显示参考答案</button><div id="b" class="answer ok">AOT 启动代码必须先引用并执行稳定契约；契约进入 Hotfix 后，AOT 无法在编译期稳定引用它，版本兼容和启动闭环会被破坏。契约应留在 AOT 稳定层。</div>
+    <h3>问题 C</h3><p>当前项目把 <code>fordata</code> 的 LoadPath 配成 Local。只替换 CDN 上的 JSON，已安装客户端会自动拿到它吗？</p>
+    <button onclick="show('c')">显示参考答案</button><div id="c" class="answer ok">不会。Local.LoadPath 指向本地运行时路径；要做远程配置热更，应把配置放入远程 group，或单独设计配置下载与版本校验通道。</div>
+  </div>
+
+  <h2>资料与项目证据</h2>
+  <p><a href="./RESOURCES.md">本课程资源清单</a> · <a href="./MISSION.md">本课程任务</a> · <a href="https://hybridclr.doc.code-philosophy.com/">HybridCLR 官方文档</a> · <a href="https://docs.unity3d.com/Packages/com.unity.addressables@1.22/manual/index.html">Addressables 1.22 手册</a></p>
+</main>
+<script>function show(id){document.getElementById(id).classList.toggle('show');}</script>
+</body>
+</html>

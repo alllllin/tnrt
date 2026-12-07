@@ -1,0 +1,472 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>热更新第 7 课：一次 Hotfix 调用的完整旅程</title>
+  <style>
+    :root {
+      --bg:#f4f6f8; --paper:#fff; --ink:#202733; --muted:#5b6675;
+      --line:#d8dee8; --blue:#175cd3; --blue-soft:#edf4ff;
+      --green:#067647; --green-soft:#ecfdf3; --orange:#b54708;
+      --orange-soft:#fff7ed; --purple:#6941c6; --purple-soft:#f4f3ff;
+      --dark:#202733;
+    }
+    * { box-sizing:border-box; }
+    body { margin:0; background:var(--bg); color:var(--ink); font:17px/1.85 system-ui,-apple-system,"Segoe UI","Microsoft YaHei",sans-serif; }
+    main { max-width:960px; margin:0 auto; padding:32px 20px 80px; }
+    h1 { font-size:clamp(30px,5vw,48px); line-height:1.18; margin:8px 0 14px; letter-spacing:0; }
+    h2 { margin:52px 0 14px; font-size:29px; line-height:1.3; }
+    h3 { margin:0 0 8px; font-size:21px; line-height:1.35; }
+    p { max-width:80ch; }
+    .eyebrow { color:var(--blue); font-weight:700; }
+    .lead { color:var(--muted); font-size:20px; }
+    .box { background:var(--paper); border:1px solid var(--line); border-radius:8px; padding:20px; margin:16px 0; }
+    .idea { border-left:5px solid var(--blue); }
+    .project { border-left:5px solid var(--green); background:var(--green-soft); }
+    .warning { border-left:5px solid var(--orange); background:var(--orange-soft); }
+    .term { border-left:5px solid var(--purple); background:var(--purple-soft); }
+    .two { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+    .three { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; }
+    code { background:#eef1f4; border-radius:4px; padding:2px 5px; font-size:.9em; }
+    pre { background:var(--dark); color:#f7f9fb; border-radius:8px; padding:17px; overflow:auto; line-height:1.6; }
+    table { width:100%; border-collapse:collapse; background:var(--paper); margin:14px 0; }
+    th,td { border:1px solid var(--line); padding:11px; text-align:left; vertical-align:top; }
+    th { background:var(--blue-soft); }
+    .flow { display:flex; align-items:stretch; gap:8px; margin:20px 0; }
+    .flow > div:not(.arrow) { flex:1; background:var(--paper); border:1px solid #b8cdf5; border-radius:6px; padding:14px; text-align:center; }
+    .arrow { align-self:center; color:var(--blue); font-size:25px; }
+    .label { display:block; color:var(--muted); font-size:14px; line-height:1.45; margin-top:5px; }
+    .tag { display:inline-block; color:var(--blue); background:var(--blue-soft); border:1px solid #c8d8fa; border-radius:5px; padding:1px 7px; font-size:14px; }
+    details { background:var(--paper); border:1px solid var(--line); border-radius:7px; padding:10px 15px; margin:13px 0; }
+    summary { cursor:pointer; color:#174ea6; font-weight:650; }
+    .answer { color:var(--green); }
+    .source { font-size:15px; color:var(--muted); }
+    .callout-title { color:var(--blue); font-weight:700; }
+    a { color:var(--blue); }
+    @media (max-width:700px) {
+      .two,.three { grid-template-columns:1fr; }
+      .flow { display:block; }
+      .arrow { text-align:center; transform:rotate(90deg); margin:4px; }
+      table { font-size:15px; }
+    }
+  </style>
+</head>
+<body>
+<main>
+  <div class="eyebrow">Tnaruto 热更新学习 · 第 7 课</div>
+  <h1>从一行代码追到运行时：Hotfix 到底是怎么“活”起来的？</h1>
+  <p class="lead">这一课不要求你先背 HybridCLR 的 API。我们从一个极小的 C# 程序开始，亲眼区分：程序集引用、DLL、元数据、IL、AOT 机器码、反射和 Bridge 各自做什么。</p>
+
+  <div class="box idea">
+    <h3>本课的最终目标</h3>
+    <p>读完后，你应该能够回答下面这句话的每一部分：</p>
+    <pre>Addressables 把 Hotfix DLL 交给加载器，
+加载器让 HybridCLR 准备运行环境，
+Assembly.Load 把 DLL 变成程序集，
+反射找到入口，
+HybridCLR 执行入口里的 IL，
+入口再通过 Bridge 影响主程序。</pre>
+    <p>如果其中某个词还不能解释，我们不会用“它就是负责……”结束，而是继续往下拆。</p>
+  </div>
+
+  <h2>一、先不要看 Unity：一个 DLL 是怎么来的</h2>
+  <p>先假设有一个很小的 C# 文件：</p>
+  <pre>public class Calculator
+{
+    public int Add(int a, int b)
+    {
+        return a + b;
+    }
+}</pre>
+  <p>你写的是人能读懂的 C#。设备不能直接执行这段 C# 文字，所以编译器会把它编译成一个程序集，常见文件形式就是 DLL。</p>
+  <div class="flow">
+    <div>C# 源代码<span class="label">人写的 Calculator.Add</span></div>
+    <div class="arrow">→</div>
+    <div>编译器<span class="label">分析类型和语法</span></div>
+    <div class="arrow">→</div>
+    <div>程序集 DLL<span class="label">元数据 + IL</span></div>
+  </div>
+  <p>这一步产生的 DLL 不是单纯的“方法代码文件”。为了让别的代码能够使用它，DLL 还必须带着一份结构说明。</p>
+
+  <h2>二、把 DLL 拆成“目录”和“正文”</h2>
+  <p>先用一个不完全严谨、但很有用的比喻：DLL 像一本书。</p>
+  <div class="two">
+    <div class="box idea">
+      <h3>元数据：目录和索引</h3>
+      <p>记录这本书有哪些章节、章节叫什么、需要什么输入、会返回什么结果。</p>
+      <pre>类型：Calculator
+方法：Add
+参数：(int, int)
+返回：int</pre>
+    </div>
+    <div class="box idea">
+      <h3>IL：正文</h3>
+      <p>记录方法内部的执行指令。它不是最终 CPU 机器码，而是一种中间形式。</p>
+      <pre>读取 a
+读取 b
+执行加法
+返回结果</pre>
+    </div>
+  </div>
+  <p>这个比喻最重要的地方是：<strong>目录和正文不是一回事</strong>。运行时可以先读取目录，知道存在一个叫 <code>Add</code> 的方法；但知道方法存在，不等于已经执行了它。</p>
+
+  <div class="box warning">
+    <p class="callout-title">一个必须修正的直觉</p>
+    <p>“加载 DLL”不是“执行 DLL”。加载更接近于把书放进图书馆并登记索引；执行方法则是有人翻到某一页，按照正文做事。</p>
+  </div>
+
+  <h2>三、程序集引用到底是什么：为什么 asmdef 会影响 Hotfix</h2>
+  <p>现在增加第二本书。第一本叫 <code>HotfixGameplayContracts</code>，里面有双方约定：</p>
+  <pre>namespace Infrastructure.HotUpdate
+{
+    public enum AddGoldRewardType
+    {
+        DevelopmentA = 1,
+        DevelopmentB = 2
+    }
+
+    public static class HotfixGameplayBridge
+    {
+        public static void RegisterAddGoldRewardProvider(
+            Func&lt;AddGoldRewardType&gt; provider)
+        {
+            // 保存 Hotfix 提供的规则
+        }
+    }
+}</pre>
+  <p>第二本书是 Hotfix，它想使用第一本书里的类型：</p>
+  <pre>using Infrastructure.HotUpdate;
+
+namespace Hotfix
+{
+    public static class HotfixEntry
+    {
+        public static void Run()
+        {
+            HotfixGameplayBridge.RegisterAddGoldRewardProvider(
+                () =&gt; AddGoldRewardType.DevelopmentB);
+        }
+    }
+}</pre>
+  <p>Hotfix 编译时必须知道：<code>HotfixGameplayBridge</code> 在哪个程序集里。当前项目通过这个文件声明：</p>
+  <pre>{
+  "name": "Hotfix",
+  "references": [
+    "HotfixGameplayContracts"
+  ]
+}</pre>
+  <p>这就是 <code>Hotfix.asmdef</code> 的实际意义。Unity 根据它组织编译，并让生成的 Hotfix 程序集记录一个程序集引用。</p>
+
+  <table>
+    <tr><th>阶段</th><th>asmdef 做什么</th><th>asmdef 不做什么</th></tr>
+    <tr><td>编译阶段</td><td>告诉 Unity：Hotfix 可以使用 Contracts 程序集里的公开类型。</td><td>不下载 DLL，不执行 DLL，也不在手机上创建运行时对象。</td></tr>
+    <tr><td>运行阶段</td><td>它留下的程序集引用会帮助运行时解析依赖。</td><td>不负责把远端资源交给 HybridCLR。</td></tr>
+  </table>
+
+  <p>这里有一个很容易混淆的方向：</p>
+  <pre>Hotfix.asmdef
+    ↓ 编译时声明依赖
+Hotfix.dll 中的程序集引用记录
+    ↓ 运行时需要找到
+已经在主程序中的 HotfixGameplayContracts 程序集</pre>
+  <p>所以“Hotfix 能使用主程序的接口”不是因为 AOT 元数据把接口复制过去，而是因为 Hotfix 在编译时引用了 Contracts，运行时又能找到同一个 Contracts 程序集。</p>
+
+  <div class="box term">
+    <h3>程序集引用不是复制</h3>
+    <p>Hotfix DLL 里通常不会再复制一份 <code>HotfixGameplayBridge</code> 的实现。它只记录：“我需要另一个叫 HotfixGameplayContracts 的程序集”。运行时会去找到已经存在的那一份。</p>
+  </div>
+
+  <h2>四、为什么主程序不能直接写 <code>HotfixEntry.Run()</code></h2>
+  <p>主程序在打包时，如果直接写：</p>
+  <pre>Hotfix.HotfixEntry.Run();</pre>
+  <p>编译器就必须在编译主程序时看到 <code>HotfixEntry</code>，并把这个调用固定进主程序。但热更新的目标恰恰是：发布主程序以后，Hotfix DLL 才可能改变。</p>
+  <p>因此当前项目把入口名称作为文字传入加载器：</p>
+  <pre>"Hotfix.HotfixEntry"
+"Run"</pre>
+  <p>运行时再做三件事：</p>
+  <pre>Type entryType = hotfixAssembly.GetType(entryTypeName);
+MethodInfo entryMethod = entryType.GetMethod(entryMethodName, ...);
+entryMethod.Invoke(null, null);</pre>
+
+  <table>
+    <tr><th>代码</th><th>它真正做的事</th></tr>
+    <tr><td><code>GetType("Hotfix.HotfixEntry")</code></td><td>到已经加载的 Hotfix 程序集元数据中查询：有没有这个类型。</td></tr>
+    <tr><td><code>GetMethod("Run")</code></td><td>查询这个类型的元数据：有没有一个叫 Run 的方法。</td></tr>
+    <tr><td><code>Invoke(null, null)</code></td><td>真正发起调用。此时 <code>null</code> 表示静态方法不需要对象，第二个 <code>null</code> 表示没有参数。</td></tr>
+  </table>
+
+  <p>所以你之前回答的第一题是：<strong>正确，反射查找入口主要依靠 Hotfix DLL 自己的元数据。</strong>如果 DLL 只有一段无法解析的字节，运行时不知道里面有哪些类型和方法，<code>GetType</code> 就找不到目标。</p>
+
+  <details>
+    <summary>暂停一下：如果把方法名从 Run 改成 Start，会发生什么？</summary>
+    <p class="answer">Hotfix DLL 仍然可能成功加载，因为 DLL 本身是有效的；但 <code>GetMethod("Run")</code> 找不到方法，入口调用失败。加载成功和入口调用成功是两个不同结果。</p>
+  </details>
+
+  <h2>五、IL 是什么：为什么 DLL 里的代码还不能直接被 CPU 执行</h2>
+  <p>CPU 执行的是和处理器架构相关的机器指令。C# 编译器先把代码编译成 IL，可以把 IL 理解成一种“还没有针对具体 CPU 完全落地的指令”。</p>
+  <pre>C#：
+return a + b;
+
+IL 的概念形态：
+把参数 a 放到计算栈
+把参数 b 放到计算栈
+执行加法
+把结果返回</pre>
+  <p>在传统 .NET 环境中，JIT 会在运行时把 IL 翻译成当前机器的机器码。JIT 的全称是 Just-In-Time，也就是“运行到这里时再编译”。</p>
+  <div class="three">
+    <div class="box"><h3>Mono / .NET 传统路线</h3><p>运行时加载程序集，JIT 把 IL 编译成机器码，再执行。</p></div>
+    <div class="box"><h3>IL2CPP 常规路线</h3><p>构建时把已知程序集的 IL 转成 C++，再编译成原生代码。</p></div>
+    <div class="box"><h3>HybridCLR 路线</h3><p>主程序仍可使用 IL2CPP；对运行时加载的 Hotfix IL，提供解释执行等支持。</p></div>
+  </div>
+
+  <div class="box warning">
+    <h3>HybridCLR 没有在手机上重新编译 Hotfix DLL</h3>
+    <p>这是你前面曾经困惑过的地方。HybridCLR 的关键不是“收到 DLL 后再跑一遍 IL2CPP 编译器”，而是修改和扩展 Unity 的运行时，使它能够加载并执行原本打包时不存在的托管 IL。</p>
+  </div>
+
+  <p>可以把三者的职责写成：</p>
+  <pre>IL2CPP：
+    把发布时已经知道的代码提前变成原生代码
+
+HybridCLR：
+    给运行时增加加载和执行新 IL 的能力
+
+Addressables：
+    把新的 DLL 和资源送到设备上</pre>
+  <p>HybridCLR 可能使用解释器、方法桥接等运行时机制。解释器的意思是：运行时读取 IL 指令，并按照这些指令完成操作；它不是把 IL2CPP 的完整构建流程搬到设备上。</p>
+  <p class="source">参考：<a href="https://hybridclr.doc.code-philosophy.com/">HybridCLR 官方文档</a> 关于热更新程序集、解释执行和 AOT 泛型元数据的说明。</p>
+
+  <h2>六、回到“元数据”：两份元数据不是一份东西</h2>
+  <p>现在可以精确回答你最开始的问题了。当前方案中至少要区分：</p>
+
+  <table>
+    <tr><th>元数据来源</th><th>描述谁</th><th>解决什么问题</th></tr>
+    <tr><td>Hotfix DLL 自带元数据</td><td>Hotfix 自己的类、方法、字段、签名和依赖</td><td>让运行时能够找到 <code>HotfixEntry.Run</code>，也让反射知道如何调用它</td></tr>
+    <tr><td>AOT 程序集的补充元数据</td><td>已经提前编译进主程序的 AOT 程序集</td><td>Hotfix 使用某些 AOT 泛型代码时，补充 HybridCLR 运行时需要理解的类型和方法信息</td></tr>
+  </table>
+
+  <p>第二种就是这句代码的目标：</p>
+  <pre>RuntimeApi.LoadMetadataForAOTAssembly(
+    aotMetadataBytes,
+    HomologousImageMode.SuperSet);</pre>
+  <p>逐层翻译：</p>
+  <ol>
+    <li><code>RuntimeApi</code>：HybridCLR 提供的运行时工具入口。</li>
+    <li><code>LoadMetadata</code>：把程序集结构描述加载进运行时。</li>
+    <li><code>ForAOTAssembly</code>：这份描述对应的是 AOT 程序集。</li>
+    <li><code>aotMetadataBytes</code>：从资源中读出来的字节，不是业务奖励值，也不是 Hotfix 业务 DLL。</li>
+  </ol>
+
+  <p>这次加载不会做下面这些事：</p>
+  <ul>
+    <li>不会把 <code>HotfixEntry</code> 加入主程序集。</li>
+    <li>不会把 <code>HotfixGameplayBridge</code> 复制给 Hotfix。</li>
+    <li>不会生成新的 CPU 机器码。</li>
+    <li>不会替代 <code>Hotfix.asmdef</code> 的程序集引用。</li>
+    <li>不会自动执行任何 Hotfix 方法。</li>
+  </ul>
+
+  <h2>七、为什么泛型会让这件事变复杂</h2>
+  <p>看一个泛型方法：</p>
+  <pre>public static T Echo&lt;T&gt;(T value)
+{
+    return value;
+}</pre>
+  <p>这里的 <code>T</code> 不是一个具体类型，它是一个类型占位符。使用时可能得到：</p>
+  <pre>Echo&lt;int&gt;(10);
+Echo&lt;string&gt;("hello");
+Echo&lt;AddGoldRewardType&gt;(AddGoldRewardType.DevelopmentB);</pre>
+  <p>在 AOT 构建阶段，IL2CPP 需要为它能分析到的代码准备执行支持。但 Hotfix DLL 是构建主程序以后才出现的，Hotfix 可能带来构建时没有看见的泛型组合。</p>
+  <p>HybridCLR 可以解释执行 Hotfix IL，但当这段 IL 需要使用 AOT 程序集里的泛型定义或泛型方法时，运行时仍然需要知道它们的结构。于是才有“补充 AOT 元数据”这个步骤。</p>
+
+  <div class="box project">
+    <h3>一个更准确的因果链</h3>
+    <pre>Hotfix IL：
+    我要调用某个 AOT 泛型方法
+        ↓
+HybridCLR 运行时：
+    我需要理解这个 AOT 类型、方法和泛型参数关系
+        ↓
+LoadMetadataForAOTAssembly：
+    提供这些结构描述
+        ↓
+HybridCLR：
+    继续解释执行 Hotfix IL</pre>
+  </div>
+
+  <p>注意，看到 <code>Func&lt;AddGoldRewardType&gt;</code> 并不自动意味着“必然需要 AOT 元数据”。真正要看的是：运行时是否遇到了需要补充描述的 AOT 泛型使用场景，以及构建时是否已经准备了对应支持。</p>
+
+  <h2>八、把完整链路映射回 Tnaruto</h2>
+  <p>下面开始只读当前项目，不再使用抽象例子。</p>
+
+  <h3>第 1 步：Addressables 交付字节</h3>
+  <p><code>HotUpdateManager</code> 从 <code>AddressablesUpdater</code> 请求：</p>
+  <pre>byte[] hotfixDllBytes =
+    await _addressablesUpdater.LoadDllBytesAsync(hotfixDllKey);
+
+byte[] aotMetadataBytes =
+    await _addressablesUpdater.LoadDllBytesAsync(aotMetadataKey);</pre>
+  <p><code>LoadDllBytesAsync</code> 内部使用 <code>Addressables.LoadAssetAsync&lt;TextAsset&gt;</code>，读取资源的 <code>bytes</code>。在这里，Addressables 只负责把资源变成字节数组，它还没有执行任何 C# 方法。</p>
+
+  <h3>第 2 步：先处理 AOT 补充元数据</h3>
+  <pre>if (aotMetadataBytes != null && aotMetadataBytes.Length > 0)
+{
+    RuntimeApi.LoadMetadataForAOTAssembly(
+        aotMetadataBytes,
+        HomologousImageMode.SuperSet);
+}</pre>
+  <p>这里的 <code>if</code> 很重要：元数据为空时直接跳过。当前项目的 <code>GameLaunchSettings.AotMetadataKey</code> 是 <code>null</code>，因此启动配置目前没有指定这份资源。</p>
+
+  <h3>第 3 步：加载 Hotfix 程序集</h3>
+  <pre>hotfixAssembly = Assembly.Load(hotfixDllBytes);</pre>
+  <p>这一步才把 Hotfix DLL 的元数据和 IL 注册成一个可查询的程序集对象。它仍然没有自动调用 <code>HotfixEntry.Run</code>，只是让运行时能够查询和使用这个程序集。</p>
+
+  <h3>第 4 步：按名字查找入口</h3>
+  <pre>Type entryType = hotfixAssembly.GetType(entryTypeName);
+MethodInfo entryMethod =
+    entryType.GetMethod(entryMethodName, BindingFlags.Static | BindingFlags.Public);</pre>
+  <p>这两步主要读 Hotfix DLL 的元数据：</p>
+  <pre>"Hotfix.HotfixEntry"
+        ↓
+元数据查询
+        ↓
+Type 对象
+
+"Run"
+        ↓
+元数据查询
+        ↓
+MethodInfo 对象</pre>
+
+  <h3>第 5 步：真正调用入口</h3>
+  <pre>entryMethod.Invoke(null, null);</pre>
+  <p>这时才开始执行 <code>HotfixEntry.Run</code> 的 IL：</p>
+  <pre>Run()
+    ↓
+创建一个“返回 DevelopmentB 的方法”
+    ↓
+调用 HotfixGameplayBridge.RegisterAddGoldRewardProvider
+    ↓
+Bridge 保存这个方法
+    ↓
+Run 结束</pre>
+
+  <h3>第 6 步：后续主程序调用 Bridge</h3>
+  <p>之后主程序中的业务代码调用：</p>
+  <pre>HotfixGameplayBridge.GetAddGoldRewardType()</pre>
+  <p>Bridge 再调用刚才保存的 provider，得到 <code>DevelopmentB</code>。这一段已经不是反射了，而是普通的方法和委托调用。</p>
+
+  <div class="box project">
+    <h3>当前项目还有一个必须注意的分支</h3>
+    <p><code>GameLaunchSettings.HotfixEntryTypeName</code> 和 <code>HotfixEntryMethodName</code> 当前都是空字符串。<code>HotUpdateManager</code> 只有在两个参数都不为空时，才会执行反射入口。</p>
+    <p>因此：</p>
+    <pre>正式启动配置：
+    加载 Hotfix DLL
+    可能不调用 HotfixEntry.Run
+
+HotUpdateTest：
+    显式传入 "Hotfix.HotfixEntry" 和 "Run"
+    才测试加载后执行入口的完整路径</pre>
+    <p>这不是理论上的小细节，而是排查“DLL 明明加载成功，但热更逻辑没生效”时必须检查的配置。</p>
+  </div>
+
+  <h2>九、用失败现象反推是哪一层出问题</h2>
+  <table>
+    <tr><th>现象</th><th>优先检查</th><th>原因</th></tr>
+    <tr><td>找不到远程资源或下载失败</td><td>Addressables catalog、Key、Bundle、网络和缓存</td><td>字节还没有正确交给加载器</td></tr>
+    <tr><td>Hotfix DLL 字节为空</td><td><code>HotfixDllKey</code> 和 <code>LoadDllBytesAsync</code></td><td><code>Assembly.Load</code> 根本没有有效输入</td></tr>
+    <tr><td><code>Assembly.Load</code> 抛异常</td><td>DLL 是否损坏、平台和构建产物是否匹配、依赖是否可解析</td><td>程序集无法被注册</td></tr>
+    <tr><td>找不到 <code>HotfixEntry</code></td><td>入口完整名称、命名空间、Hotfix DLL 是否是预期版本</td><td>元数据中没有对应类型，或传入的名字不对</td></tr>
+    <tr><td>找不到 <code>Run</code></td><td>方法名、public、static、参数签名</td><td>类型找到了，但入口签名不符合加载器约定</td></tr>
+    <tr><td>入口成功但泛型运行失败</td><td>AOT 泛型支持、补充元数据和构建生成物</td><td>Hotfix IL 执行时缺少 AOT 泛型相关支持</td></tr>
+    <tr><td>DLL 加载成功但玩法没变化</td><td>入口参数是否为空、Bridge 是否注册、主程序是否真的调用 Bridge</td><td>代码可能被加载了，但入口或业务调用链没有发生</td></tr>
+  </table>
+
+  <h2>十、现在把四个问题一次分清</h2>
+  <div class="two">
+    <div class="box">
+      <h3>谁告诉运行时 Hotfix 里有什么？</h3>
+      <p>Hotfix DLL 自带的元数据。<code>Assembly.Load</code> 后，<code>GetType</code> 和 <code>GetMethod</code> 才能查询它。</p>
+    </div>
+    <div class="box">
+      <h3>谁让 Hotfix 能引用 Bridge？</h3>
+      <p><code>Hotfix.asmdef</code> 在编译期声明 Contracts 引用；运行时解析已经存在的 Contracts 程序集。</p>
+    </div>
+    <div class="box">
+      <h3>谁让新 IL 能执行？</h3>
+      <p>HybridCLR 的运行时支持。它不是 Addressables，也不是反射本身。</p>
+    </div>
+    <div class="box">
+      <h3>谁补充 AOT 泛型结构信息？</h3>
+      <p><code>LoadMetadataForAOTAssembly</code>，但只在对应场景需要时发挥作用。</p>
+    </div>
+  </div>
+
+  <h2>十一、练习：像排查程序一样回答</h2>
+  <div class="box term">
+    <h3>练习 A：区分“查找”和“执行”</h3>
+    <p>下面哪一步只是查询信息，哪一步才会执行 <code>Run</code> 的方法体？</p>
+    <pre>1. Assembly.Load(hotfixDllBytes)
+2. hotfixAssembly.GetType("Hotfix.HotfixEntry")
+3. entryType.GetMethod("Run")
+4. entryMethod.Invoke(null, null)</pre>
+    <details>
+      <summary>查看答案</summary>
+      <p class="answer">1 是加载和注册程序集；2、3 是根据元数据查询类型和方法；4 才真正开始执行 <code>Run</code> 的方法体。</p>
+    </details>
+  </div>
+
+  <div class="box term">
+    <h3>练习 B：判断“谁负责它”</h3>
+    <p>请把下面的问题分别归给 Addressables、asmdef、HybridCLR、Hotfix DLL 元数据或 Bridge：</p>
+    <pre>1. 远端是否有新的 Bundle？
+2. Hotfix 是否允许引用 Contracts？
+3. 运行时如何找到 HotfixEntry.Run？
+4. IL2CPP 如何执行运行时才下载的 IL？
+5. 主程序如何得到 Hotfix 计算出的 DevelopmentB？</pre>
+    <details>
+      <summary>查看答案</summary>
+      <p class="answer">1 是 Addressables；2 是 asmdef；3 是 Hotfix DLL 元数据配合反射；4 是 HybridCLR；5 是 Bridge。第 3 题不是 AOT 元数据，第 5 题也不是反射必须完成的。</p>
+    </details>
+  </div>
+
+  <div class="box term">
+    <h3>练习 C：找出当前项目的真实问题</h3>
+    <p>如果日志显示“Hotfix DLL 加载成功”，但没有看到 <code>HotfixEntry.Run</code> 内的日志，优先检查什么？</p>
+    <details>
+      <summary>查看答案</summary>
+      <p class="answer">先检查传给 <code>StartUpdate</code> 的 <code>entryTypeName</code> 和 <code>entryMethodName</code> 是否为空。当前 <code>GameLaunchSettings</code> 中这两个常量为空，而加载器只在两个值都非空时调用入口。还要区分“DLL 加载成功”和“入口执行成功”。</p>
+    </details>
+  </div>
+
+  <h2>十二、学习边界：现在该学到哪里</h2>
+  <p>这课应该真正掌握的是“职责和因果关系”，不是背 API 名字：</p>
+  <pre>Addressables
+    负责交付字节
+
+Assembly.Load
+    负责把 Hotfix DLL 变成可查询的程序集
+
+Hotfix 元数据
+    让运行时知道 Hotfix 中有哪些类型和方法
+
+反射
+    负责按名字找到入口并发起第一次调用
+
+HybridCLR
+    负责让运行时执行 Hotfix IL
+
+AOT 补充元数据
+    在需要的泛型场景下补充 AOT 代码结构信息
+
+Bridge
+    负责让主程序和 Hotfix 通过稳定约定交换业务行为</pre>
+  <p>现在暂时不需要背每一张 CLI 元数据表，也不需要马上阅读解释器源码。下一步如果继续深入，应该学习一个真实的 IL 指令例子，再看 HybridCLR 如何把 IL 调用转到 AOT 方法；那会建立“它凭什么能运行”的更底层画面，而不是继续增加名词。</p>
+
+  <p class="source">资料：<a href="https://hybridclr.doc.code-philosophy.com/">HybridCLR 官方文档</a>、<a href="https://learn.microsoft.com/zh-cn/dotnet/csharp/fundamentals/types/generics">Microsoft C# 泛型类型</a>、<a href="./RESOURCES.md">本课程资源清单</a>。</p>
+  <p><a href="./HotUpdateLesson06-AOT元数据与泛型.html">上一课：AOT 元数据与泛型</a></p>
+</main>
+</body>
+</html>
+

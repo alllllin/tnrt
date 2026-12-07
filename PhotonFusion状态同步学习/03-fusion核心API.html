@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>第三课：Fusion 核心 API</title>
+  <style>
+    body{max-width:940px;margin:36px auto;padding:0 20px;background:#10151e;color:#e7edf6;font:17px/1.65 system-ui,sans-serif}
+    h1,h2{color:#8bd5ff}.card{background:#192230;border:1px solid #2c4057;border-radius:12px;padding:18px;margin:16px 0}
+    .fusion{border-left:4px solid #62d9a5}.project{border-left:4px solid #f7c948}.warn{border-left:4px solid #ff8a65}
+    code,.code{font:15px/1.7 ui-monospace,monospace}.code{white-space:pre-wrap;color:#c5e1ff}
+    table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid #32465d;padding:9px;text-align:left;vertical-align:top}
+    .answer{display:none;color:#b9f5ca}.small{color:#aab8c8;font-size:.92em}button{padding:8px 12px;cursor:pointer}
+  </style>
+</head>
+<body>
+  <h1>第三课：Fusion 核心 API</h1>
+  <p>本课的目标是：你看到一段 Fusion 代码时，知道每个 API 在网络世界里负责什么，以及它应该出现在哪个位置。</p>
+
+  <div class="card fusion">
+    <h2>一、先纠正“Session 是什么”</h2>
+    <p><b>Session 不是一个必须继承的脚本基类。</b>它是一个网络会话，也可以理解为一个由 Photon/Fusion 管理的联网房间和其中的网络世界。</p>
+    <p>例如项目服务器调用：</p>
+    <div class="code">await _runner.StartGame(new StartGameArgs
+{
+    GameMode = GameMode.Server,
+    SessionName = roomId,
+    PlayerCount = 2
+});</div>
+    <p>这里的 <code>SessionName</code> 是“进入哪个网络房间”的名字；<code>_runner</code> 才是当前 Unity 进程里操作这个房间的本地运行时对象。</p>
+    <p class="small">强调这点的意义：以后看到“加入 Session”时，不要误以为要 new 一个 Session 类。你是在通过 Runner 连接或创建一个网络世界。</p>
+  </div>
+
+  <div class="card fusion">
+    <h2>二、四个概念的真实关系</h2>
+    <table>
+      <tr><th>概念</th><th>它是什么</th><th>主要 API / 用法</th></tr>
+      <tr><td>Session</td><td>网络房间和其中的共享网络世界，是概念和运行上下文。</td><td><code>SessionName</code>、<code>SessionInfo</code>、<code>GameMode</code></td></tr>
+      <tr><td>NetworkRunner</td><td>本地网络模拟运行时，负责启动、连接、tick、生成网络对象、关闭。</td><td><code>StartGame</code>、<code>Spawn</code>、<code>Tick</code>、<code>Shutdown</code></td></tr>
+      <tr><td>NetworkObject</td><td>一个具有 Fusion 网络身份的对象容器；Fusion 用它识别对象、复制对象生命周期和挂载的网络行为。</td><td>Prefab 上放置；由 <code>Runner.Spawn</code> 生成</td></tr>
+      <tr><td>NetworkBehaviour</td><td>挂在 NetworkObject 上的网络行为脚本；这里声明网络状态、RPC，并参与网络模拟。</td><td><code>[Networked]</code>、<code>FixedUpdateNetwork</code>、权限属性</td></tr>
+      <tr><td>SimulationBehaviour</td><td>参与 Runner 模拟生命周期的行为脚本，但不要求自己代表一个可复制的 NetworkObject。</td><td><code>FixedUpdateNetwork</code>；项目服务器模拟器使用它</td></tr>
+    </table>
+  </div>
+
+  <div class="card fusion">
+    <h2>三、NetworkRunner：先让网络世界活起来</h2>
+    <p>最常用的启动骨架是：</p>
+    <div class="code">NetworkRunner runner = gameObject.AddComponent&lt;NetworkRunner&gt;();
+runner.ProvideInput = true; // 只有需要提交本地输入的一端设为 true
+
+StartGameResult result = await runner.StartGame(new StartGameArgs
+{
+    GameMode = GameMode.Client,
+    SessionName = "room-001",
+    SceneManager = sceneManager,
+    ObjectProvider = objectProvider
+});
+
+if (!result.Ok)
+{
+    Debug.LogError(result.ShutdownReason);
+}</div>
+    <p>关键点：<code>StartGame</code> 是异步启动操作，不能在调用后立刻假设网络已经可用；要等待结果并检查 <code>result.Ok</code>。项目的 <code>BattleFusionRoomHost</code> 和 <code>BattleFusionClientConnector</code> 都遵循这个边界。</p>
+    <p>模拟期间常见读取项是 <code>runner.IsRunning</code>、<code>runner.IsServer</code>、<code>runner.Tick.Raw</code> 和 <code>runner.DeltaTime</code>。它们分别回答“是否运行”“是否是服务器”“当前模拟 tick 是多少”“本 tick 的模拟时间是多少”。</p>
+  </div>
+
+  <div class="card fusion">
+    <h2>四、NetworkObject：为什么必须有 Prefab</h2>
+    <p>普通 Unity GameObject 只对本地场景有效。要让 Fusion 为它分配网络身份并把它的生成/销毁传播给其他端，需要一个带 <code>NetworkObject</code> 组件的 Prefab。</p>
+    <div class="code">NetworkObject prefab =
+    Resources.Load&lt;NetworkObject&gt;("BattleFusionStateObject");
+
+NetworkObject spawned =
+    runner.Spawn(prefab, Vector3.zero, Quaternion.identity);
+
+BattleFusionStateObject state =
+    spawned.GetComponent&lt;BattleFusionStateObject&gt;();</div>
+    <p><code>Runner.Spawn</code> 是“生成网络对象”的入口，不等于 <code>Instantiate</code>。Fusion 会在网络世界里为这个对象建立身份，并让其他端得到对应对象。</p>
+    <p class="warn">位置和旋转参数只负责本地生成时的初始值；它们不会因为传给 <code>Spawn</code> 就自动持续同步。持续同步需要 <code>NetworkTransform</code> 或你自己声明网络状态。</p>
+  </div>
+
+  <div class="card fusion">
+    <h2>五、NetworkBehaviour：网络对象上的“可运行脚本”</h2>
+    <div class="code">public class HealthState : NetworkBehaviour
+{
+    [Networked]
+    public int Health { get; set; }
+
+    public override void FixedUpdateNetwork()
+    {
+        if (!HasStateAuthority)
+            return;
+
+        if (Health &lt; 100)
+            Health += 1;
+    }
+}</div>
+    <p>这个类本身是项目写的，但它借用了 Fusion 的三个机制：基类 <code>NetworkBehaviour</code>、网络字段标记 <code>[Networked]</code>、模拟生命周期 <code>FixedUpdateNetwork</code>。</p>
+    <p><code>[Networked]</code> 属性的 getter/setter 会由 Fusion 的 Weaver 处理；它不是普通 C# 字段。网络对象没有正确附着、代码没有经过 Fusion 处理或属性写法不符合要求时，网络字段就不能正常工作。</p>
+  </div>
+
+  <div class="card fusion">
+    <h2>六、两个“Authority”不要混为一谈</h2>
+    <p><b>State Authority</b>：谁有权决定并写入这个 NetworkObject 的最终状态。服务器权威模式下通常是服务器。</p>
+    <p><b>Input Authority</b>：谁负责为这个 NetworkObject 提供玩家输入。通常是某个客户端玩家。</p>
+    <p>一个玩家对象可以是“服务器拥有状态权威、客户端拥有输入权威”。这不是矛盾：客户端提交意图，服务器验证和计算结果。</p>
+    <p>当前项目的 <code>BattleFusionStateObject</code> 没有绑定某个玩家的 Input Authority；服务器用 <code>PlayerRef</code> 直接取双方输入。这是项目选择，不是 Fusion 的唯一写法。</p>
+  </div>
+
+  <div class="card project">
+    <h2>七、映射到当前项目</h2>
+    <div class="code">BattleFusionRoomHost
+  创建 NetworkRunner
+  StartGame(GameMode.Server, SessionName)
+  Runner.Spawn(BattleFusionStateObject Prefab)
+
+BattleFusionServerSimulation : SimulationBehaviour
+  FixedUpdateNetwork()
+  Runner.TryGetInputForPlayer(...)
+  BattleSession.Tick(...)
+  BattleFusionStateObject.WriteSnapshot(...)
+
+BattleFusionStateObject : NetworkBehaviour
+  [Networked] SimulationTick / Phase / Player / Opponent
+  RPC_ClientReady / RPC_ClientResultAck</div>
+    <p>现在可以看出：Fusion 提供执行框架；<code>BattleFusionRoomHost</code> 负责组装它；<code>BattleFusionServerSimulation</code> 把项目业务模拟接入 tick；<code>BattleFusionStateObject</code> 把业务快照放进 Fusion 网络状态。</p>
+  </div>
+
+  <div class="card">
+    <h2>练习：先自己作答</h2>
+    <p>你要新增一个“服务器生成的网络宝箱”。它需要让所有客户端看到同一个宝箱；服务器可以修改宝箱的开启状态；客户端只能请求打开。</p>
+    <p>请回答：①需要哪些 Fusion 组件？②哪个对象调用 <code>StartGame</code>？③哪个 API 生成宝箱？④开启状态放在哪里？⑤客户端请求打开应该先走哪种通道？</p>
+    <button onclick="document.getElementById('a').style.display='block'">显示参考答案</button>
+    <p id="a" class="answer">① 一个带 <code>NetworkObject</code> 的宝箱 Prefab，加一个继承 <code>NetworkBehaviour</code> 的脚本；② <code>NetworkRunner</code>；③ <code>runner.Spawn</code>，而不是普通 <code>Instantiate</code>；④ 脚本里的 <code>[Networked]</code> 状态，例如 <code>IsOpened</code>；⑤ RPC（或专门的输入按钮），服务器验证后修改 <code>IsOpened</code>。最终事实放进 Networked State。</p>
+  </div>
+
+  <p class="small">依据：本项目本地 Photon Fusion 1.1.0 的 <code>Fusion.Runtime.xml</code>、<code>BattleFusionRoomHost.cs</code>、<code>BattleFusionServerSimulation.cs</code> 与官方 <a href="https://doc.photonengine.com/fusion/v1">Fusion 1 Manual</a>。</p>
+</body>
+</html>

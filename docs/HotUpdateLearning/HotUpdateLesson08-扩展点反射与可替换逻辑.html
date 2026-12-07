@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>热更新第 8 课：扩展点、反射与真正可替换的逻辑</title>
+  <style>
+    :root {
+      --bg:#f4f6f8; --paper:#fff; --ink:#202733; --muted:#5b6675;
+      --line:#d8dee8; --blue:#175cd3; --blue-soft:#edf4ff;
+      --green:#067647; --green-soft:#ecfdf3; --orange:#b54708;
+      --orange-soft:#fff7ed; --purple:#6941c6; --purple-soft:#f4f3ff;
+      --dark:#202733;
+    }
+    * { box-sizing:border-box; }
+    body { margin:0; background:var(--bg); color:var(--ink); font:17px/1.85 system-ui,-apple-system,"Segoe UI","Microsoft YaHei",sans-serif; }
+    main { max-width:960px; margin:0 auto; padding:32px 20px 80px; }
+    h1 { font-size:clamp(30px,5vw,48px); line-height:1.18; margin:8px 0 14px; letter-spacing:0; }
+    h2 { margin:52px 0 14px; font-size:29px; line-height:1.3; }
+    h3 { margin:0 0 8px; font-size:21px; line-height:1.35; }
+    p { max-width:82ch; }
+    .eyebrow { color:var(--blue); font-weight:700; }
+    .lead { color:var(--muted); font-size:20px; }
+    .box { background:var(--paper); border:1px solid var(--line); border-radius:8px; padding:20px; margin:16px 0; }
+    .idea { border-left:5px solid var(--blue); }
+    .project { border-left:5px solid var(--green); background:var(--green-soft); }
+    .warning { border-left:5px solid var(--orange); background:var(--orange-soft); }
+    .term { border-left:5px solid var(--purple); background:var(--purple-soft); }
+    .two { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+    .three { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; }
+    code { background:#eef1f4; border-radius:4px; padding:2px 5px; font-size:.9em; }
+    pre { background:var(--dark); color:#f7f9fb; border-radius:8px; padding:17px; overflow:auto; line-height:1.6; }
+    table { width:100%; border-collapse:collapse; background:var(--paper); margin:14px 0; }
+    th,td { border:1px solid var(--line); padding:11px; text-align:left; vertical-align:top; }
+    th { background:var(--blue-soft); }
+    .flow { display:flex; align-items:stretch; gap:8px; margin:20px 0; }
+    .flow > div:not(.arrow) { flex:1; background:var(--paper); border:1px solid #b8cdf5; border-radius:6px; padding:14px; text-align:center; }
+    .arrow { align-self:center; color:var(--blue); font-size:25px; }
+    .label { display:block; color:var(--muted); font-size:14px; line-height:1.45; margin-top:5px; }
+    details { background:var(--paper); border:1px solid var(--line); border-radius:7px; padding:10px 15px; margin:13px 0; }
+    summary { cursor:pointer; color:#174ea6; font-weight:650; }
+    .answer { color:var(--green); }
+    .source { font-size:15px; color:var(--muted); }
+    .good { color:var(--green); font-weight:650; }
+    .bad { color:var(--orange); font-weight:650; }
+    a { color:var(--blue); }
+    @media (max-width:700px) {
+      .two,.three { grid-template-columns:1fr; }
+      .flow { display:block; }
+      .arrow { text-align:center; transform:rotate(90deg); margin:4px; }
+      table { font-size:15px; }
+    }
+  </style>
+</head>
+<body>
+<main>
+  <div class="eyebrow">Tnaruto 热更新学习 · 第 8 课</div>
+  <h1>热更新不是魔法：扩展点、反射与真正可替换的逻辑</h1>
+  <p class="lead">你刚才提出了一个非常关键的矛盾：如果主程序原来没有调用 Hotfix，怎么可能靠 Hotfix 改掉主程序？答案是：不能凭空改。热更新依赖主程序在设计阶段预留的扩展点；反射只是其中一种启动方式，而且通常只用一次。</p>
+
+  <div class="box warning">
+    <h3>先给结论</h3>
+    <p>“不修改主程序就能热更新”通常指：<strong>主程序发布以后，后续版本的玩法代码不再修改主程序</strong>。它不表示从项目第一天开始就完全不需要修改主程序。</p>
+    <p>如果旧版本主程序把金币逻辑写死，并且从来没有调用任何可替换的代码，那么发布一个 Hotfix DLL 不能自动截获这段逻辑。要获得这个能力，至少要先发布一个带扩展点的主程序版本。</p>
+  </div>
+
+  <h2>一、先用一个没有热更新能力的金币模块</h2>
+  <p>假设主程序最初这样写：</p>
+  <pre>public int GetReward()
+{
+    return 100;
+}
+
+public void AddGold()
+{
+    int reward = GetReward();
+    gold += reward;
+}</pre>
+  <p>这段代码被 IL2CPP 编译进主程序后，玩家点击按钮时会直接执行主程序里的 <code>GetReward</code>。此时即使你下载了一个 Hotfix DLL，只要主程序没有调用它，Hotfix 就没有机会介入。</p>
+  <pre>玩家点击
+    ↓
+主程序 AddGold
+    ↓
+主程序 GetReward
+    ↓
+返回 100</pre>
+  <p>Hotfix DLL 此时最多只能“存在于设备上”。存在不等于被调用，加载不等于替换，下载也不等于接管。</p>
+
+  <div class="box idea">
+    <h3>为什么 HybridCLR 不能自动替换 GetReward？</h3>
+    <p>因为 IL2CPP 已经把主程序原来的调用关系编译好了。HybridCLR 的目标是让运行时能够执行新加载的 IL，不是扫描所有旧机器码，然后猜测哪些方法应该被替换。</p>
+    <p>如果要做“任意旧方法重定向”，那是另一类更激进的运行时补丁系统，不是普通 HybridCLR + Addressables 方案自然获得的能力。</p>
+  </div>
+
+  <h2>二、第一次发布时要做什么：放入扩展点</h2>
+  <p>为了让未来的玩法可替换，主程序要把“自己直接决定结果”改成“向一个稳定的入口询问结果”：</p>
+  <pre>public int GetReward()
+{
+    return RewardPolicy.GetReward();
+}
+
+public void AddGold()
+{
+    int reward = GetReward();
+    gold += reward;
+}</pre>
+  <p><code>RewardPolicy.GetReward()</code> 就是扩展点。扩展点的意思是：主程序在这里停下来，不把规则写死，而是允许外部代码提供规则。</p>
+  <div class="flow">
+    <div>主程序<span class="label">负责流程：点击、校验、发送请求</span></div>
+    <div class="arrow">→</div>
+    <div>扩展点<span class="label">稳定的接口、委托或事件</span></div>
+    <div class="arrow">→</div>
+    <div>Hotfix<span class="label">负责可替换的奖励规则</span></div>
+  </div>
+  <p>这次对主程序的修改是“搭建插座”。插座搭好并发布以后，未来换的是插在插座上的规则，不是每次重新凿墙。</p>
+
+  <h2>三、两句话中的“不修改主程序”不是同一个时间点</h2>
+  <table>
+    <tr><th>时间</th><th>发生的事</th><th>是否需要主程序更新</th></tr>
+    <tr><td>设计热更新能力时</td><td>加入 Contracts、Bridge、入口、资源加载器和调用扩展点。</td><td>需要。这是基础设施版本。</td></tr>
+    <tr><td>扩展点已经发布以后</td><td>修改奖励规则、活动规则、数值计算和部分玩法流程。</td><td>通常不需要，只替换 Hotfix DLL 和相关资源。</td></tr>
+    <tr><td>修改扩展点本身时</td><td>改变接口签名、删除主程序必须依赖的类型、改变生命周期。</td><td>通常需要主程序和 Hotfix 一起发布兼容版本。</td></tr>
+  </table>
+  <p>所以你说“为了热更新而修改了主程序”，这个判断是对的，但它描述的是<strong>建立热更新能力的那一次主程序改动</strong>，不是每次玩法热更都要做一次。</p>
+
+  <h2>四、当前项目的金币例子到底改了什么</h2>
+  <p>当前 <code>PlayerAssetController.RequestAddGold</code> 中，关键代码是：</p>
+  <pre>byte[] bodyData = PlayerAssetProtocol.BuildAddGoldRequest(
+    _activeAddGoldRequestId,
+    HotfixGameplayBridge.GetAddGoldRewardType());</pre>
+  <p>这里主程序仍然负责：</p>
+  <ul>
+    <li>检查玩家状态和网络连接。</li>
+    <li>分配请求编号。</li>
+    <li>构造网络请求。</li>
+    <li>发送请求和处理服务器响应。</li>
+  </ul>
+  <p>它把“奖励档位取什么”交给了 <code>HotfixGameplayBridge.GetAddGoldRewardType()</code>。这个调用就是主程序中预留的扩展点。</p>
+  <p>Hotfix 入口执行时注册规则：</p>
+  <pre>HotfixGameplayBridge.RegisterAddGoldRewardProvider(
+    () =&gt; AddGoldRewardType.DevelopmentB);</pre>
+  <p>之后主程序再次请求金币时，Bridge 调用这个 provider，返回 <code>DevelopmentB</code>，再把这个枚举放入网络请求。</p>
+
+  <div class="box project">
+    <h3>当前例子并不是“客户端直接加金币”</h3>
+    <p>从项目注释和调用方式看，客户端选择的是奖励档位，实际金币金额由服务器决定。Hotfix 改变的是发送给服务器的策略参数，不是直接修改客户端的 <code>Gold</code> 字段。</p>
+    <p>因此更准确的说法是：Hotfix 改变了“加金币请求的参数生成规则”，而不是直接接管整个金币模块。</p>
+  </div>
+
+  <h2>五、这条扩展点调用不是反射</h2>
+  <p>这是你问题中最容易混淆的地方。当前项目有两种不同的调用：</p>
+  <table>
+    <tr><th>代码</th><th>性质</th><th>发生频率</th></tr>
+    <tr><td><code>entryMethod.Invoke(null, null)</code></td><td><strong>反射调用</strong>。通过字符串找到方法，再动态调用它。</td><td>热更新初始化时调用一次。</td></tr>
+    <tr><td><code>HotfixGameplayBridge.GetAddGoldRewardType()</code></td><td><strong>普通静态方法调用</strong>。主程序按编译好的类型和方法名直接调用。</td><td>每次请求金币时调用。</td></tr>
+    <tr><td><code>_rewardTypeProvider?.Invoke()</code></td><td><strong>委托调用</strong>。调用之前保存的方法，不是 <code>MethodInfo.Invoke</code> 反射。</td><td>每次需要奖励档位时调用。</td></tr>
+  </table>
+  <p>虽然它们都出现了 <code>Invoke</code> 这个单词，但不是同一件事：</p>
+  <pre>MethodInfo.Invoke(...)
+    = 反射对象的 Invoke，按运行时信息动态调用方法
+
+Func&lt;T&gt;.Invoke()
+    = 委托的 Invoke，调用已经保存好的方法目标</pre>
+  <p>因此当前金币请求的运行路线更接近：</p>
+  <pre>PlayerAssetController
+    ↓ 普通调用
+HotfixGameplayBridge.GetAddGoldRewardType
+    ↓ 普通委托调用
+_rewardTypeProvider
+    ↓ 目标是 Hotfix 中的 Lambda
+HybridCLR 执行 Hotfix IL
+    ↓
+返回 DevelopmentB</pre>
+
+  <h2>六、是不是所有 Hotfix 代码都要靠反射？</h2>
+  <p>不是。通常只有“主程序第一次不知道 Hotfix 入口叫什么”时，才需要反射或类似动态查找。入口被启动后，Hotfix 内部可以像普通 C# 程序一样互相调用。</p>
+  <pre>HotfixEntry.Run()
+    ↓ 普通 Hotfix 方法调用
+HotfixRule.CalculateReward()
+    ↓ 普通 Hotfix 方法调用
+HotfixRule.IsEventOpen()
+    ↓
+返回结果</pre>
+  <p>主程序和 Hotfix 之间也不只有反射一种边界：</p>
+  <div class="three">
+    <div class="box"><h3>委托</h3><p>主程序保存 Hotfix 提供的方法，之后直接调用。当前金币例子使用这种方式。</p></div>
+    <div class="box"><h3>接口</h3><p>主程序只认识稳定接口，Hotfix 提供实现。适合替换一个完整服务。</p></div>
+    <div class="box"><h3>事件</h3><p>主程序发布事件，Hotfix 订阅并处理。适合一对多通知，但要管理订阅生命周期。</p></div>
+  </div>
+  <p>也可以把整块玩法都放进 Hotfix，主程序只保留一个稳定入口：</p>
+  <pre>主程序：
+    HotfixRuntime.StartGameMode(modeId);
+
+Hotfix：
+    GameModeFactory.Create(modeId);
+    GameMode.Start();
+    GameMode.UpdateRules();
+    GameMode.End();</pre>
+  <p>这时主程序只调用稳定的 <code>StartGameMode</code>，具体玩法内部不需要主程序为每个方法预留一个反射调用。</p>
+
+  <h2>七、什么时候确实需要主程序再改一次</h2>
+  <p>扩展点不是无限能力。下面这些变化通常会突破旧主程序的边界：</p>
+  <table>
+    <tr><th>想做的变化</th><th>旧主程序为什么不够</th></tr>
+    <tr><td>让一个完全没有扩展点的旧模块执行 Hotfix 新逻辑</td><td>旧模块从未调用 Hotfix，也没有接口、委托、事件或数据驱动入口。</td></tr>
+    <tr><td>让主程序认识一个全新的核心数据结构</td><td>主程序原来的协议、存储和生命周期都没有这个类型。</td></tr>
+    <tr><td>改变已有 Bridge 的方法签名</td><td>主程序和 Hotfix 的编译契约不兼容。</td></tr>
+    <tr><td>修改 Unity 原生平台行为或底层网络实现</td><td>这些能力通常已经编译进原生主程序，不属于普通 Hotfix IL 的范围。</td></tr>
+  </table>
+  <p>工程上并不追求“所有未来变化都不用改主程序”，因为那会把主程序做成一个巨大而复杂的动态框架。更现实的目标是：把变化频繁的玩法放入 Hotfix，把稳定的生命周期、平台能力、网络协议和安全边界留在 AOT 主程序。</p>
+
+  <h2>八、如何设计一个真正可维护的热更新边界</h2>
+  <ol>
+    <li><strong>先划分稳定部分和易变部分。</strong>例如网络连接、资源存储、账号和安全校验通常稳定；活动规则、奖励计算、关卡流程通常易变。</li>
+    <li><strong>把边界类型放进 Contracts。</strong>只放双方都需要的接口、枚举、请求对象和结果对象，避免把整个主程序暴露给 Hotfix。</li>
+    <li><strong>主程序调用边界，而不是把易变规则写死。</strong>主程序保留流程控制，规则通过接口、委托或事件注入。</li>
+    <li><strong>设计默认行为。</strong>Hotfix 没加载、加载失败或版本不匹配时，主程序应该有稳定的 AOT fallback。</li>
+    <li><strong>保持契约向后兼容。</strong>新增方法可以通过新接口或可选能力扩展，随意删除和改参数会让旧 Hotfix 无法运行。</li>
+    <li><strong>把入口初始化和业务调用分开。</strong>入口可以用反射找到；业务阶段尽量使用已编译的接口、委托和事件。</li>
+  </ol>
+
+  <div class="box project">
+    <h3>把设计原则套到金币功能</h3>
+    <pre>AOT 主程序保留：
+    连接、请求编号、协议编码、发送请求、响应落库
+
+Contracts 保留：
+    AddGoldRewardType
+    HotfixGameplayBridge
+
+Hotfix 保留：
+    当前活动是什么
+    该活动选择 DevelopmentA 还是 DevelopmentB
+    更复杂的奖励策略
+
+反射保留：
+    只负责找到 HotfixEntry.Run 并启动初始化</pre>
+  </div>
+
+  <h2>九、用四个反事实检查自己的理解</h2>
+  <div class="box term">
+    <h3>问题 1：删掉主程序里的 Bridge 调用</h3>
+    <p>如果把 <code>HotfixGameplayBridge.GetAddGoldRewardType()</code> 改回固定值：</p>
+    <pre>PlayerAssetProtocol.BuildAddGoldRequest(
+    _activeAddGoldRequestId,
+    AddGoldRewardType.DevelopmentA);</pre>
+    <p>即使 Hotfix DLL 成功下载并执行，金币请求还能使用 <code>DevelopmentB</code> 吗？为什么？</p>
+    <details>
+      <summary>查看答案</summary>
+      <p class="answer">不能。主程序已经不再读取 Bridge，Hotfix 注册的 provider 没有消费者。Hotfix 可以成功运行，但它的结果不会进入金币请求。</p>
+    </details>
+  </div>
+
+  <div class="box term">
+    <h3>问题 2：把反射入口换成委托</h3>
+    <p>如果主程序一开始就有一个稳定的入口接口，并且能创建 Hotfix 实现，那么是否还必须用 <code>MethodInfo.Invoke</code> 查找 <code>Run</code>？</p>
+    <details>
+      <summary>查看答案</summary>
+      <p class="answer">不一定。反射只是动态找到入口的一种方式。只要主程序能通过稳定接口或工厂拿到 Hotfix 实现，就可以使用接口、委托或其他注册机制启动它。</p>
+    </details>
+  </div>
+
+  <div class="box term">
+    <h3>问题 3：区分两种“改主程序”</h3>
+    <p>下面两句话哪一句是热更新方案的正常含义？</p>
+    <pre>A. 每次想修改奖励规则，都必须修改并重新发布主程序。
+B. 第一次发布热更新基础设施时需要加入扩展点；扩展点稳定后，后续奖励规则可以只更新 Hotfix。</pre>
+    <details>
+      <summary>查看答案</summary>
+      <p class="answer">B。A 表示没有成功建立可用的热更新边界，或者这次需求超出了已有扩展点。</p>
+    </details>
+  </div>
+
+  <h2>十、把今天的核心压缩成一句话</h2>
+  <p class="lead">HybridCLR 不能凭空改写没有调用它的旧主程序；热更新的工程本质，是主程序先提供稳定的扩展点，之后通过 DLL 加载和运行时执行，让 Hotfix 代码填入这些扩展点。反射通常只负责启动发现，业务代码不需要全部变成反射调用。</p>
+
+  <p class="source">项目依据：<a href="../../Assets/Scripts/Applications/PlayerAsset/PlayerAssetController.cs">PlayerAssetController.RequestAddGold</a>、<a href="../../Assets/Scripts/Infrastructure/HotUpdate/Contracts/HotfixGameplayContracts.cs">HotfixGameplayContracts</a>、<a href="../../Assets/Scripts/Infrastructure/HotUpdate/Runtime/Core/HybridCLRLoader.cs">HybridCLRLoader</a>、<a href="../../Assets/Hotfix/HotfixEntry.cs">HotfixEntry</a>。原理参考：<a href="https://hybridclr.doc.code-philosophy.com/">HybridCLR 官方文档</a>。</p>
+  <p><a href="./HotUpdateLesson07-一次Hotfix调用的完整旅程.html">上一课：一次 Hotfix 调用的完整旅程</a></p>
+</main>
+</body>
+</html>
+

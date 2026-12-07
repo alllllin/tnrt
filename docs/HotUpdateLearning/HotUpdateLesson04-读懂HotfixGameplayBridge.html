@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>热更新第 4 课：读懂 HotfixGameplayBridge</title>
+  <style>
+    :root { --bg:#f6f7f9; --paper:#fff; --ink:#202733; --muted:#5b6675; --line:#dce1e8; --blue:#175cd3; --green:#067647; --orange:#b54708; }
+    * { box-sizing:border-box; }
+    body { margin:0; background:var(--bg); color:var(--ink); font:17px/1.8 system-ui,-apple-system,"Segoe UI","Microsoft YaHei",sans-serif; }
+    main { max-width:900px; margin:0 auto; padding:32px 20px 70px; }
+    h1 { font-size:clamp(29px,5vw,44px); line-height:1.2; margin:8px 0 12px; }
+    h2 { margin:42px 0 12px; font-size:27px; line-height:1.3; }
+    h3 { margin:0 0 6px; font-size:20px; }
+    p { max-width:76ch; }
+    .eyebrow { color:var(--blue); font-weight:700; }
+    .lead { color:var(--muted); font-size:20px; }
+    .box { background:var(--paper); border:1px solid var(--line); border-radius:8px; padding:20px; margin:14px 0; }
+    .idea { border-left:5px solid var(--blue); }
+    .project { border-left:5px solid var(--green); }
+    .warning { border-left:5px solid var(--orange); }
+    .flow { display:flex; align-items:stretch; gap:8px; margin:18px 0; }
+    .flow > div:not(.arrow) { flex:1; background:#edf4ff; border:1px solid #b8cdf5; border-radius:6px; padding:14px; text-align:center; }
+    .arrow { align-self:center; color:var(--blue); font-size:24px; }
+    .label { display:block; color:var(--muted); font-size:14px; line-height:1.45; margin-top:4px; }
+    code { background:#eef1f4; border-radius:4px; padding:2px 5px; font-size:.9em; }
+    pre { background:#202733; color:#f7f9fb; border-radius:8px; padding:16px; overflow:auto; line-height:1.55; }
+    table { width:100%; border-collapse:collapse; background:var(--paper); }
+    th,td { border:1px solid var(--line); padding:10px; text-align:left; vertical-align:top; }
+    th { background:#edf4ff; }
+    button { border:1px solid #9fb8e8; color:#174ea6; background:#fff; border-radius:6px; padding:8px 12px; cursor:pointer; font:inherit; }
+    button:hover { background:#edf4ff; }
+    .answer { display:none; margin-top:12px; color:var(--green); }
+    .answer.show { display:block; }
+    a { color:var(--blue); }
+    @media (max-width:650px) { .flow { display:block; } .arrow { text-align:center; transform:rotate(90deg); margin:4px; } table { font-size:15px; } }
+  </style>
+</head>
+<body>
+<main>
+  <div class="eyebrow">Tnaruto 热更新学习 · 第 4 课</div>
+  <h1>不用怕代码：读懂 HotfixGameplayBridge</h1>
+  <p class="lead">这一课不要求你会写复杂 C#。我们只回答：主程序怎样向 Hotfix 询问一个结果？Hotfix 怎样把这个结果交给主程序？</p>
+
+  <h2>一、先看生活中的“桥”</h2>
+  <p>主程序像一个人，他需要知道“今天走哪条路”。Hotfix 像一个可以更换的导航规则。主程序不想知道规则内部怎么计算，只希望每次问一个固定的问题：</p>
+  <pre>主程序：请告诉我今天走哪条路。
+Hotfix：走 B 路。</pre>
+  <p>这个固定的“提问方式”就是桥接（Bridge）。桥接不是 Unity 特殊功能，只是一种代码组织方式：双方约定一组稳定的方法，让可替换的代码接入主程序。</p>
+
+  <h2>二、先用最简单的 C# 例子</h2>
+  <pre>public static class RuleBox
+{
+    public static string GetRule()
+    {
+        return "B";
+    }
+}</pre>
+  <table>
+    <tr><th>代码</th><th>人话</th></tr>
+    <tr><td><code>class RuleBox</code></td><td>定义一个叫 RuleBox 的代码容器。</td></tr>
+    <tr><td><code>static</code></td><td>这个容器和方法属于 RuleBox 本身，不需要先创建一个对象。</td></tr>
+    <tr><td><code>string</code></td><td>结果是文字。</td></tr>
+    <tr><td><code>GetRule()</code></td><td>定义一个叫 GetRule 的方法；括号为空表示它不需要输入。</td></tr>
+    <tr><td><code>return "B"</code></td><td>方法结束时返回文字 B。</td></tr>
+  </table>
+  <p>调用它就是：</p>
+  <pre>string rule = RuleBox.GetRule();</pre>
+  <p>意思是：调用 RuleBox 的 GetRule 方法，把返回的结果放到 rule 里。</p>
+
+  <h2>三、当前项目里的枚举</h2>
+  <p>项目没有用文字 <code>"A"</code> 和 <code>"B"</code>，而是定义了两个有名字的选项：</p>
+  <pre>public enum AddGoldRewardType
+{
+    DevelopmentA = 1,
+    DevelopmentB = 2
+}</pre>
+  <p><code>enum</code> 是“有限选项列表”。这里的意思是，加金币奖励档位只能是 A 或 B。使用某个选项时写：</p>
+  <pre>AddGoldRewardType.DevelopmentB</pre>
+  <p>它不是在调用方法，而是在表示“DevelopmentB 这个选项”。</p>
+
+  <h2>四、HotfixGameplayBridge 的第一部分</h2>
+  <pre>public static class HotfixGameplayBridge
+{
+    private static Func&lt;AddGoldRewardType&gt; _rewardTypeProvider;
+}</pre>
+  <p>先翻译外层：</p>
+  <ul>
+    <li><code>HotfixGameplayBridge</code>：AOT 主程序和 Hotfix 之间的桥。</li>
+    <li><code>public</code>：其他程序集可以使用它。</li>
+    <li><code>static class</code>：直接通过类名使用，不需要创建对象。</li>
+    <li><code>private</code>：外部不能直接碰这个字段，只有桥内部可以修改它。</li>
+  </ul>
+  <p>最难的是 <code>Func&lt;AddGoldRewardType&gt;</code>。把它暂时翻译成：</p>
+  <div class="box idea"><strong>一个“以后可以被调用的函数”，这个函数不接收输入，调用后会返回 AddGoldRewardType。</strong></div>
+  <p>因此 <code>_rewardTypeProvider</code> 不是一个最终的 A 或 B，而是“保存了一种获取 A 或 B 的方法”。</p>
+
+  <h2>五、Register：Hotfix 把方法交给桥</h2>
+  <pre>public static void RegisterAddGoldRewardProvider(
+    Func&lt;AddGoldRewardType&gt; provider)
+{
+    _rewardTypeProvider = provider;
+}</pre>
+  <p>这个方法名很长，但可以拆成：</p>
+  <table>
+    <tr><th>部分</th><th>意思</th></tr>
+    <tr><td><code>Register</code></td><td>登记、注册、交给系统保存。</td></tr>
+    <tr><td><code>AddGoldReward</code></td><td>加金币奖励。</td></tr>
+    <tr><td><code>Provider</code></td><td>提供结果的东西，这里是一个方法。</td></tr>
+    <tr><td><code>provider</code></td><td>传进来的那个方法，保存到桥内部。</td></tr>
+  </table>
+  <p>所以整个方法只做一件事：</p>
+  <pre>把外面传进来的“获取奖励档位的方法”保存起来。</pre>
+
+  <h2>六、Hotfix 传进来的到底是什么</h2>
+  <p>当前 <code>HotfixEntry.Run()</code> 中有：</p>
+  <pre>HotfixGameplayBridge.RegisterAddGoldRewardProvider(
+    () =&gt; AddGoldRewardType.DevelopmentB);</pre>
+  <p><code>() =&gt; AddGoldRewardType.DevelopmentB</code> 是一种很短的写法，意思是：</p>
+  <pre>定义一个不接收任何输入的方法；
+当别人调用它时，返回 DevelopmentB。</pre>
+  <p>因此这一行的完整人话是：</p>
+  <div class="box project"><strong>Hotfix 告诉桥：以后有人询问金币奖励档位时，就回答 DevelopmentB。</strong></div>
+  <p>这里的 <code>() =&gt; ...</code> 叫 Lambda 表达式。现在只记住它是“临时写一个小方法”的简写，不必背名字。</p>
+
+  <h2>七、Get：主程序向桥询问</h2>
+  <pre>public static AddGoldRewardType GetAddGoldRewardType()
+{
+    return _rewardTypeProvider?.Invoke()
+        ?? AddGoldRewardType.DevelopmentA;
+}</pre>
+  <p>分两步看：</p>
+  <ol>
+    <li><code>_rewardTypeProvider?.Invoke()</code>：如果之前有人登记过方法，就调用它，得到 A 或 B。</li>
+    <li><code>?? AddGoldRewardType.DevelopmentA</code>：如果没有登记过方法，就使用默认的 A。</li>
+  </ol>
+  <p><code>Invoke()</code> 可以理解成“调用被保存的那个方法”。所以最终意思是：</p>
+  <pre>有 Hotfix：使用 Hotfix 提供的奖励档位。
+没有 Hotfix：使用默认的 DevelopmentA。</pre>
+
+  <h2>八、回到主程序的真实调用</h2>
+  <p>在 <code>PlayerAssetController</code> 中，主程序会这样使用桥：</p>
+  <pre>PlayerAssetProtocol.BuildAddGoldRequest(
+    requestId,
+    HotfixGameplayBridge.GetAddGoldRewardType());</pre>
+  <p>执行顺序是：</p>
+  <pre>主程序要发送加金币请求
+    ↓
+向桥询问奖励档位
+    ↓
+桥调用 Hotfix 登记的方法
+    ↓
+得到 DevelopmentB
+    ↓
+把 B 放进网络请求
+    ↓
+服务器根据 B 决定实际金币数量</pre>
+  <div class="box warning"><strong>注意：</strong>客户端只提交奖励档位，不提交最终金币数量。项目注释说明实际金额由服务器决定，所以这个桥接例子改变的是客户端选择的策略标记，不是让客户端直接决定奖励。</div>
+
+  <h2>九、LoadMetadataForAOTAssembly 先只看名字</h2>
+  <pre>RuntimeApi.LoadMetadataForAOTAssembly(
+    aotMetadataBytes,
+    HomologousImageMode.SuperSet);</pre>
+  <p>先不研究底层实现，只拆名字：</p>
+  <table>
+    <tr><th>部分</th><th>人话</th></tr>
+    <tr><td><code>Load</code></td><td>加载。</td></tr>
+    <tr><td><code>Metadata</code></td><td>描述代码中有哪些类型、方法和泛型信息的说明数据。</td></tr>
+    <tr><td><code>ForAOTAssembly</code></td><td>这份说明数据是给 AOT 程序集使用的。</td></tr>
+  </table>
+  <p>它不是加载 Hotfix 玩法 DLL 的方法，也不是执行 Hotfix 的方法。它是：<strong>在某些情况下，先给 HybridCLR 补充 AOT 程序集的类型说明信息。</strong></p>
+  <p>当前项目的执行顺序是：</p>
+  <pre>如果 aotMetadataBytes 不为空
+    ↓
+先加载 AOT 元数据
+    ↓
+再 Assembly.Load(hotfixDllBytes)
+    ↓
+再反射调用 HotfixEntry.Run()</pre>
+  <p>当前项目的 <code>AotMetadataKey</code> 是空值，所以这一步会被跳过。下一课会用“泛型”这个具体例子说明为什么有时不能跳过。</p>
+
+  <h2>十、这一课的唯一练习</h2>
+  <div class="box idea">
+    <p>用自己的话解释下面这一行：</p>
+    <pre>HotfixGameplayBridge.RegisterAddGoldRewardProvider(
+    () =&gt; AddGoldRewardType.DevelopmentB);</pre>
+    <p>只需要说清楚：谁把什么东西交给了谁。</p>
+  </div>
+  <p><a href="./RESOURCES.md">本课程资料清单</a> · <a href="./HotUpdateLesson03-从DLL到运行时.html">上一课：从 DLL 到运行时</a> · <a href="https://hybridclr.doc.code-philosophy.com/">HybridCLR 官方文档</a></p>
+</main>
+</body>
+</html>

@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>热更新第 3 课：从 DLL 到运行时</title>
+  <style>
+    :root { --bg:#f6f7f9; --paper:#fff; --ink:#202733; --muted:#5b6675; --line:#dce1e8; --blue:#175cd3; --green:#067647; --orange:#b54708; }
+    * { box-sizing:border-box; }
+    body { margin:0; background:var(--bg); color:var(--ink); font:17px/1.8 system-ui,-apple-system,"Segoe UI","Microsoft YaHei",sans-serif; }
+    main { max-width:900px; margin:0 auto; padding:32px 20px 70px; }
+    h1 { font-size:clamp(29px,5vw,44px); line-height:1.2; margin:8px 0 12px; }
+    h2 { margin:42px 0 12px; font-size:27px; line-height:1.3; }
+    h3 { margin:0 0 6px; font-size:20px; }
+    p { max-width:76ch; }
+    .eyebrow { color:var(--blue); font-weight:700; }
+    .lead { color:var(--muted); font-size:20px; }
+    .box { background:var(--paper); border:1px solid var(--line); border-radius:8px; padding:20px; margin:14px 0; }
+    .idea { border-left:5px solid var(--blue); }
+    .project { border-left:5px solid var(--green); }
+    .warning { border-left:5px solid var(--orange); }
+    .flow { display:flex; align-items:stretch; gap:8px; margin:18px 0; }
+    .flow > div:not(.arrow) { flex:1; background:#edf4ff; border:1px solid #b8cdf5; border-radius:6px; padding:14px; text-align:center; }
+    .arrow { align-self:center; color:var(--blue); font-size:24px; }
+    .label { display:block; color:var(--muted); font-size:14px; line-height:1.45; margin-top:4px; }
+    code { background:#eef1f4; border-radius:4px; padding:2px 5px; font-size:.9em; }
+    pre { background:#202733; color:#f7f9fb; border-radius:8px; padding:16px; overflow:auto; line-height:1.55; }
+    table { width:100%; border-collapse:collapse; background:var(--paper); }
+    th,td { border:1px solid var(--line); padding:10px; text-align:left; vertical-align:top; }
+    th { background:#edf4ff; }
+    button { border:1px solid #9fb8e8; color:#174ea6; background:#fff; border-radius:6px; padding:8px 12px; cursor:pointer; font:inherit; }
+    button:hover { background:#edf4ff; }
+    .answer { display:none; margin-top:12px; color:var(--green); }
+    .answer.show { display:block; }
+    a { color:var(--blue); }
+    @media (max-width:650px) { .flow { display:block; } .arrow { text-align:center; transform:rotate(90deg); margin:4px; } table { font-size:15px; } }
+  </style>
+</head>
+<body>
+<main>
+  <div class="eyebrow">Tnaruto 热更新学习 · 第 3 课</div>
+  <h1>一份 DLL 是怎样真正运行起来的？</h1>
+  <p class="lead">上一课我们知道了 asmdef 会把 Hotfix 代码组织成一个程序集。这一课只追踪这份程序集从“文件”变成“正在执行的代码”的过程。</p>
+
+  <h2>一、先区分三个东西</h2>
+  <div class="box">
+    <h3>1. C# 源码</h3>
+    <p>人写的文字，例如 <code>HotfixEntry.cs</code>。电脑不能直接执行它。</p>
+    <h3>2. DLL 文件</h3>
+    <p>C# 编译器把源码编译后得到的文件。里面保存了类型、方法和 IL 指令。</p>
+    <h3>3. 正在运行的代码</h3>
+    <p>程序把 DLL 读进内存，找到某个方法，并开始执行其中的指令后，才算真正运行起来。</p>
+  </div>
+  <pre>HotfixEntry.cs       = 人写的源码
+Hotfix.dll           = 编译后的代码文件
+正在运行             = DLL 被加载并调用了里面的方法</pre>
+  <p>所以“下载 DLL”不等于“运行 DLL”。下载只是把文件拿到手。</p>
+
+  <h2>二、当前项目的 Hotfix 从哪里开始</h2>
+  <p>项目里有这个文件：</p>
+  <pre>Assets/Hotfix/HotfixEntry.cs</pre>
+  <p>里面定义了一个叫 <code>HotfixEntry</code> 的类，以及一个叫 <code>Run</code> 的方法：</p>
+  <pre>public static class HotfixEntry
+{
+    public static void Run()
+    {
+        HotfixGameplayBridge.RegisterAddGoldRewardProvider(
+            () =&gt; AddGoldRewardType.DevelopmentB);
+    }
+}</pre>
+  <p>逐句翻译：</p>
+  <table>
+    <tr><th>代码</th><th>人话</th></tr>
+    <tr><td><code>static class HotfixEntry</code></td><td>定义一个不需要创建对象就能使用的入口类。</td></tr>
+    <tr><td><code>static void Run()</code></td><td>定义一个不需要创建对象、不接收参数的启动方法。</td></tr>
+    <tr><td><code>Register...</code></td><td>告诉主程序：金币奖励规则现在使用 B。</td></tr>
+  </table>
+  <p>这个方法不会自动执行。必须有一段已经在安装包里的主程序主动找到它并调用它。</p>
+
+  <h2>三、主程序怎样找到新 DLL</h2>
+  <p>主程序先让 Addressables 把资源文件读出来。当前项目的简化过程是：</p>
+  <pre>Addressables.LoadAssetAsync&lt;TextAsset&gt;("HotfixDll")
+        ↓
+TextAsset
+        ↓
+TextAsset.bytes
+        ↓
+byte[]</pre>
+  <p><code>byte[]</code> 就是一串字节，也就是 DLL 文件的二进制内容。到这里，Addressables 的工作基本完成：它已经把文件内容交给了主程序。</p>
+
+  <h2>四、理解 Assembly.Load(byte[])</h2>
+  <p>当前项目的 <code>HybridCLRLoader</code> 中有这一行：</p>
+  <pre>hotfixAssembly = Assembly.Load(hotfixDllBytes);</pre>
+  <p>翻译成人话：</p>
+  <ol>
+    <li><code>hotfixDllBytes</code> 是从 Addressables 得到的 DLL 字节。</li>
+    <li><code>Assembly.Load</code> 把这些字节识别成一个程序集。</li>
+    <li>返回的 <code>hotfixAssembly</code> 是这份已加载程序集在内存中的代表。</li>
+  </ol>
+  <p>但是，加载程序集仍然不等于执行方法。此时只是“把书放进了书架”，还没有翻开某一页。</p>
+
+  <h2>五、反射调用入口</h2>
+  <p>加载完成后，项目用另一个方法寻找并调用入口：</p>
+  <pre>Type entryType = hotfixAssembly.GetType("Hotfix.HotfixEntry");
+MethodInfo entryMethod = entryType.GetMethod("Run");
+entryMethod.Invoke(null, null);</pre>
+  <p>这里的“反射”可以先理解成：程序运行时根据文字名字查找类型和方法，而不是在编译时直接写死对某个类型的调用。</p>
+  <table>
+    <tr><th>代码</th><th>人话</th></tr>
+    <tr><td><code>GetType("Hotfix.HotfixEntry")</code></td><td>在刚加载的 DLL 中寻找 Hotfix.HotfixEntry 类。</td></tr>
+    <tr><td><code>GetMethod("Run")</code></td><td>在这个类中寻找 Run 方法。</td></tr>
+    <tr><td><code>Invoke(null, null)</code></td><td>真正调用这个静态、无参数的 Run 方法。</td></tr>
+  </table>
+
+  <h2>六、HybridCLR 为什么能让它执行</h2>
+  <p>关键在于：<code>Assembly.Load</code> 只是“加载并认识程序集”，真正执行其中 IL 指令的是 HybridCLR 提供的运行时能力。</p>
+  <div class="flow">
+    <div>主程序<span class="label">IL2CPP/AOT 原生代码</span></div>
+    <div class="arrow">+</div>
+    <div>Hotfix DLL<span class="label">包含 IL 指令</span></div>
+    <div class="arrow">→</div>
+    <div>HybridCLR<span class="label">加载、解释并执行</span></div>
+  </div>
+  <p>可以把“解释执行”理解成：运行时拿到一条 IL 指令，理解它的意思，然后完成这条指令，再继续处理下一条。它不需要先把整个 Hotfix DLL 重新转换成安装包那种机器代码。</p>
+  <div class="box idea"><strong>这就是 HybridCLR 的核心：</strong>安装包里的代码继续走 IL2CPP/AOT；下载下来的 Hotfix 代码走 HybridCLR 的运行时执行路径。两条路径在同一个游戏进程中协作。</div>
+
+  <h2>七、主程序和 Hotfix 怎样互相调用</h2>
+  <p>Hotfix 通常不能随便依赖主程序内部的所有实现。当前项目把双方约定放在：</p>
+  <pre>HotfixGameplayContracts</pre>
+  <p>它里面有 <code>HotfixGameplayBridge</code>。这个桥接类提供一个稳定的问题和答案：</p>
+  <pre>主程序：GetAddGoldRewardType()
+Hotfix：RegisterAddGoldRewardProvider(...)</pre>
+  <p>主程序不需要知道 Hotfix 内部如何决定规则，Hotfix 也不需要复制主程序的全部实现。双方只需要共同认识这份稳定约定。</p>
+
+  <h2>八、把完整过程连起来</h2>
+  <pre>HotfixEntry.cs
+    ↓ C# 编译器 + Hotfix.asmdef
+Hotfix.dll
+    ↓ 复制成 Addressables 资源
+Hotfix.dll.bytes
+    ↓ Addressables 找地址、下载 bundle、读取 bytes
+byte[]
+    ↓ Assembly.Load(byte[])
+已加载的 Assembly
+    ↓ GetType + GetMethod + Invoke
+HotfixEntry.Run()
+    ↓ HybridCLR 执行 IL 指令
+新的金币奖励规则生效</pre>
+
+  <h2>九、这一课只做一个小练习</h2>
+  <div class="box idea">
+    <p>下面三句话中，哪一句是准确的？</p>
+    <p>A. asmdef 负责从服务器下载 DLL。</p>
+    <p>B. Assembly.Load 负责把 DLL 的字节内容加载成程序集，但加载后还需要调用方法才会执行。</p>
+    <p>C. HybridCLR 负责把服务器上的 DLL 下载到本地。</p>
+    <button onclick="document.getElementById('answer').classList.toggle('show')">显示参考答案</button>
+    <p id="answer" class="answer">B 正确。asmdef 负责代码分组和依赖；Addressables 负责资源交付；Assembly.Load 负责加载程序集；HybridCLR 提供运行时执行热更代码的能力。</p>
+  </div>
+  <p>下一课会专门解释：为什么有时还要加载 AOT 元数据，以及“泛型”为什么会让热更新变复杂。</p>
+
+  <h2>参考资料</h2>
+  <p><a href="./RESOURCES.md">本课程资料清单</a> · <a href="https://docs.unity3d.com/Manual/ScriptCompilationAssemblyDefinitionFiles.html">Unity 官方：Assembly Definition Files</a> · <a href="https://hybridclr.doc.code-philosophy.com/">HybridCLR 官方文档</a></p>
+</main>
+</body>
+</html>

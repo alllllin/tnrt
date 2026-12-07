@@ -1,0 +1,74 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "Tnaruto Battle: 玩家输入到 BattleState",
+    "locale": "zh-CN",
+    "quality_profile": "showcase",
+    "column_fit": "spread",
+    "viewBox": [1400, 1540]
+  },
+  "participants": [
+    { "id": "unity_loop", "type": "external", "label": "Unity Loop" },
+    { "id": "player_input", "type": "frontend", "label": "Player Input" },
+    { "id": "scene_controller", "type": "frontend", "label": "Battle Scene" },
+    { "id": "battle_session", "type": "backend", "label": "Battle Session" },
+    { "id": "character_logic", "type": "backend", "label": "Character Logic" },
+    { "id": "movement_logic", "type": "backend", "label": "Movement Logic" },
+    { "id": "attack_logic", "type": "backend", "label": "Attack Logic" },
+    { "id": "battle_state", "type": "database", "label": "Battle State" },
+    { "id": "character_view", "type": "frontend", "label": "Character View" }
+  ],
+  "segments": [
+    { "from": 150, "to": 390, "label": "采样与固定 Tick" },
+    { "from": 408, "to": 1050, "label": "业务分支与状态写入" },
+    { "from": 1068, "to": 1470, "label": "表现层读取" }
+  ],
+  "messages": [
+    { "from": "unity_loop", "to": "player_input", "y": 180, "label": "Update() [PlayerInputController.cs:38]", "variant": "emphasis", "note": "Unity 生命周期入口；源码未显示事件或异步调度。" },
+    { "from": "unity_loop", "to": "player_input", "y": 222, "label": "ReadAxis() + GetKey() [PlayerInputController.cs:40-47, 73-88]" },
+    { "from": "unity_loop", "to": "player_input", "y": 264, "label": "GetKeyDown(attackKey) 暂存 attack [PlayerInputController.cs:48-53]", "variant": "dashed", "note": "攻击按下事件暂存到 _pendingAttack，方向暂存到 _pendingAttackDirectionX。" },
+    { "from": "unity_loop", "to": "scene_controller", "y": 306, "label": "FixedUpdate() [BattleSceneController.cs:125]", "variant": "emphasis", "note": "固定 Tick 入口；不是异步回调。" },
+    { "from": "scene_controller", "to": "player_input", "y": 348, "label": "ConsumeInput() [PlayerInputController.cs:56]" },
+    { "from": "player_input", "to": "scene_controller", "y": 382, "label": "BattleInput: moveDirX/Z, attackPressed, attackDirectionX [PlayerInputController.cs:58-70]", "variant": "return" },
+    { "from": "scene_controller", "to": "battle_session", "y": 432, "label": "Tick(fixedDeltaTime, playerInput, opponentInput) [BattleSceneController.cs:127-134]", "variant": "emphasis" },
+    { "from": "battle_session", "to": "character_logic", "y": 474, "label": "Tick(deltaTime, playerInput) [BattleSession.cs:41-44]", "variant": "emphasis", "note": "BattleSession 依次驱动 P1 与 P2；OpponentLogic 走同一 CharacterBattleLogic。" },
+    { "from": "character_logic", "to": "movement_logic", "y": 516, "label": "ReadIntent(input) [CharacterBattleLogic.cs:49; CharacterMovementLogic.cs:51-66]" },
+    { "from": "movement_logic", "to": "character_logic", "y": 558, "label": "MovementIntent(X, Z, IsRequested) [CharacterMovementLogic.cs:5-16]", "variant": "return" },
+    { "from": "character_logic", "to": "battle_state", "y": 600, "label": "ApplyMovementIntent(): 写入 MoveIntentX/Z, IsMoveRequested [CharacterBattleLogic.cs:68-73]", "variant": "emphasis" },
+    { "from": "character_logic", "to": "attack_logic", "y": 642, "label": "分支：IsActive == true -> Tick(deltaTime, input) [CharacterBattleLogic.cs:53-57; CharacterAttackLogic.cs:103]", "variant": "emphasis" },
+    { "from": "character_logic", "to": "attack_logic", "y": 684, "label": "分支：IsActive == false 且 attackPressed -> TryStartFirstAttack() [CharacterBattleLogic.cs:59-62; CharacterAttackLogic.cs:85]", "variant": "emphasis" },
+    { "from": "character_logic", "to": "movement_logic", "y": 726, "label": "分支：无攻击且无 attackPressed -> Evaluate(deltaTime, oldX, oldZ, intent) [CharacterBattleLogic.cs:65; 138-148]" },
+    { "from": "character_logic", "to": "attack_logic", "y": 768, "label": "攻击输入与时间判断：连招窗口 / 0.12s 缓存 / 下一段 / FinishAttack [CharacterAttackLogic.cs:117-141, 147-235]" },
+    { "from": "attack_logic", "to": "character_logic", "y": 810, "label": "AttackResult: Accepted / Finished / AttackIndex / ElapsedTime / FacingDirection [CharacterAttackLogic.cs:5-29]", "variant": "return" },
+    { "from": "character_logic", "to": "battle_state", "y": 852, "label": "攻击成功：ApplyAttackResult() 写入 ActionState=Attack、AttackIndex、ActionElapsedTime、FacingDirection [CharacterBattleLogic.cs:114-126]", "variant": "emphasis" },
+    { "from": "character_logic", "to": "battle_state", "y": 894, "label": "攻击 Tick 后写入 VelocityX/Z=0 [CharacterBattleLogic.cs:91-112]", "variant": "emphasis", "note": "当前源码尚未写入攻击位移，也未在攻击分支执行 ClampX/ClampZ。" },
+    { "from": "attack_logic", "to": "character_logic", "y": 936, "label": "攻击输入拒绝：无下一段、非窗口且未进入缓存，返回 Rejected [CharacterAttackLogic.cs:147-180]", "variant": "return", "note": "拒绝路径不修改攻击结果；CharacterBattleLogic 当前直接 return。" },
+    { "from": "attack_logic", "to": "character_logic", "y": 978, "label": "攻击结束：Finished=true [CharacterAttackLogic.cs:218-235]", "variant": "return" },
+    { "from": "character_logic", "to": "battle_state", "y": 1020, "label": "FinishAttack()：ActionState=Run 或 Idle，清除 AttackIndex/ActionElapsedTime/Velocity [CharacterBattleLogic.cs:128-136]", "variant": "emphasis" },
+    { "from": "movement_logic", "to": "character_logic", "y": 1062, "label": "MovementResult(DesiredX/Z, VelocityX/Z) [CharacterMovementLogic.cs:19-37, 68-91]", "variant": "return" },
+    { "from": "character_logic", "to": "battle_state", "y": 1104, "label": "移动成功：ClampX/ClampZ 后写入 PositionX/Y/Z [CharacterBattleLogic.cs:150-156]", "variant": "emphasis", "note": "这是当前源码中真正写入位置的路径；PositionY 固定写为 0。" },
+    { "from": "character_logic", "to": "battle_state", "y": 1146, "label": "写入 VelocityX/Z、ActionState=Run/Idle、清除攻击字段 [CharacterBattleLogic.cs:158-166]", "variant": "emphasis" },
+    { "from": "character_logic", "to": "battle_state", "y": 1188, "label": "UpdateFacingFromMovement()：非零水平意图写 FacingDirection=1/-1 [CharacterBattleLogic.cs:169-177]", "variant": "emphasis" },
+    { "from": "unity_loop", "to": "character_view", "y": 1230, "label": "Update()/LateUpdate() [CharacterView.cs:50, 72]", "variant": "dashed", "note": "表现层入口由 Unity 生命周期触发，不属于 BattleSession 的业务调用。" },
+    { "from": "battle_state", "to": "character_view", "y": 1272, "label": "读取 IsMoveRequested、FacingDirection [CharacterView.cs:57-70]", "variant": "return" },
+    { "from": "battle_state", "to": "character_view", "y": 1314, "label": "读取 PositionX/Y/Z，同步 transform.position [CharacterView.cs:76-81]", "variant": "return" },
+    { "from": "battle_state", "to": "character_view", "y": 1356, "label": "设置 Animator MoveRequested 与 SpriteRenderer.flipX [CharacterView.cs:58-69]" },
+    { "from": "battle_state", "to": "character_view", "y": 1398, "label": "当前源码未根据 ActionState/AttackIndex 映射攻击动画 [CharacterView.cs:83]", "variant": "dashed", "note": "这里是已确认的未实现点，不是推测的调用关系。" },
+    { "from": "battle_session", "to": "battle_state", "y": 1440, "label": "Session 暴露 PlayerState/OpponentState [BattleSession.cs:20-21]", "variant": "return", "note": "BattleSession 保存 State 引用；CharacterBattleLogic 通过注入引用直接修改 State。" }
+  ],
+  "activations": [
+    { "participant": "player_input", "from": 176, "to": 392, "type": "frontend" },
+    { "participant": "scene_controller", "from": 302, "to": 452, "type": "frontend" },
+    { "participant": "battle_session", "from": 428, "to": 494, "type": "backend" },
+    { "participant": "character_logic", "from": 468, "to": 1212, "type": "backend" },
+    { "participant": "attack_logic", "from": 638, "to": 988, "type": "backend" },
+    { "participant": "movement_logic", "from": 512, "to": 1070, "type": "backend" },
+    { "participant": "character_view", "from": 1224, "to": 1412, "type": "frontend" }
+  ],
+  "cards": [
+    { "dot": "cyan", "title": "事实上的写入边界", "items": ["CharacterBattleLogic 是唯一明确写入 BattleState 的模块", "CharacterMovementLogic 与 CharacterAttackLogic 返回纯数据结果", "BattleSession 负责编排，不直接计算位置或攻击"] },
+    { "dot": "amber", "title": "攻击当前限制", "items": ["攻击时间、窗口、缓存和方向锁定已在 CharacterAttackLogic 内处理", "攻击分支当前只更新攻击字段与速度，不写攻击位移", "因此当前源码不能证明攻击位移会被边界钳制"] },
+    { "dot": "rose", "title": "尚未确认的关系", "items": ["源码未发现这条 Tick 链上的事件总线、消息系统或异步调用", "Unity Update、FixedUpdate、LateUpdate 是动态生命周期入口", "CharacterView 当前没有攻击动作映射或 Animation Event 调用证据"] }
+  ]
+}

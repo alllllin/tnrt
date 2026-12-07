@@ -1,0 +1,375 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bbb281ee3bf0b054c82ac2347e9e782c, type: 3}
+  m_Name: UI
+  m_EditorClassIdentifier: 
+  m_GroupName: UI
+  m_Data:
+    m_SerializedData: []
+  m_GUID: b3a745f02141e874bb21aa2e5ea8eaae
+  m_SerializeEntries:
+  - m_GUID: 05cdc24fcdfde844f878036350ae4fd9
+    m_Address: UI/Items/Characters/cyinren
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 0adbfa6783b724de8abeda975c740267
+    m_Address: Assets/RiftUI/GeneratedSprites/baked_b65180eaadb4a1bca4ee.png
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 0b4d3e45855279842a07e05f6bcf58ef
+    m_Address: UI/Items/Characters/bluokeli
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 0dedb1b2231aa004d90d363c344e2cef
+    m_Address: UI/Items/Characters/cchutian
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 12a7f4495a7bdeb4da58acc9ed0f5c85
+    m_Address: UI/Items/Characters/cyino
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 17dfbf43a5e3f0344b08e66942399f27
+    m_Address: UI/Items/Characters/cguitongwan
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 23e5df52e6e8f7445ad8922ecc2e5e54
+    m_Address: BattleBg
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 2b1a791da4b427d47909f2d4a3b8f00e
+    m_Address: LoadingOverlay
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 30d0b1c3e6cbe4145b62013fb9169d34
+    m_Address: BagUI
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 34a3164e086466e4994509dbaa6aa12b
+    m_Address: UI/Items/Characters/cjinyesashi
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 35fa3cb0577aa184e8f9b8dad05e8cf1
+    m_Address: Assets/UI/Sprites/item_bento.png
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 47c3cca68adff0f4bb6cf541ee7983f3
+    m_Address: CharacterItemView
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 47e19b20eeec4004e99cf2bb60154718
+    m_Address: UI/Items/Characters/cnarutoxueyuan
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 4c450678e7b3cfd42a511c966b5dbb0c
+    m_Address: Assets/prefab/UI/Bag/Obj_icon.prefab
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 54269a6a8fea5b64f9c8b4dd75962dd0
+    m_Address: UI/Items/Characters/csasik
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 5c5f75eef9b278d438091d0b28571bf0
+    m_Address: UI/Items/Character1Shard
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 611932c09c55d704fa92c47e336c81c6
+    m_Address: Assets/UI/Sprites/item_ice_crystal.png
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 6a3588eef1b2a2143a9312adfab7154d
+    m_Address: UI/Items/Characters/Aquannai
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 6aad2a0aee011654ba4ce1c2fbcaf851
+    m_Address: UI/Items/Characters/cbuzhihuoxuanjian (1)
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 6e1716de26fdb2e42bd8d4f6b76e9a70
+    m_Address: UI/Items/Characters/cnaruto
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 6e4fb4768da304a02b9720bd8d5dd024
+    m_Address: Assets/RiftUI/GeneratedSprites/positon.png
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 6f9ac909c91b9274ba23370048530cdd
+    m_Address: UI/Items/Characters/cduoyouye
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 72bf3e53dbccf2241880e6b66505577b
+    m_Address: UI/Items/Characters/csakura
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 74054df531515194f98cd37d9e75554f
+    m_Address: UI/Items/Characters/ctiantian
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 76c7f40175003b444ab4463bba7a3d0f
+    m_Address: Assets/UI/Sprites/item_potion_hp.png
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 77f51beb93944574dab6bf08179d91f0
+    m_Address: UI/Items/Characters/cya
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 8288900ee63c6df4792b381cc50116ce
+    m_Address: UI/Items/Characters/czhinai
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 82d50a2a8c0c1c243a04bd3375909c0c
+    m_Address: UI/Items/Characters/cshouju
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 8b2b9e95f83a39d40925f751979176f8
+    m_Address: GachaResultItemView
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 8bfc727c4b653d240914b901b56efa17
+    m_Address: UI/Items/Characters/saogang
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 90ddcd7d83830894dbdf9d0e96b554b1
+    m_Address: BattleHUD
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 9240e1f5db107d1458744ed46e4f3fa1
+    m_Address: UI/Items/Characters/brenmingren
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 991dad0657c70a348ae7948ee84db8eb
+    m_Address: UI/Items/Characters/ckanjiulang
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 99c0650a1a462004a9140093ce51e86c
+    m_Address: LaunchUI
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 9ded720123511b94b983c7a390b38f4e
+    m_Address: UI/Items/Characters/bningci
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 9f736dcdaf92c42ca99e8c20aeffa019
+    m_Address: Assets/RiftUI/GeneratedSprites/baked_b2536ca701200f45b2a2.png
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 9f7ed2fd9929e304eb5295e91356b7c8
+    m_Address: UI/Items/Characters/yueguangjifeng
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: a8eac24fc3d46f143b6ff219bff7452e
+    m_Address: BagDetailView
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: abe67ac8ede088c4db6a21d541192d02
+    m_Address: GachaUI
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: adf8ba0d0c2a0b849afa3f4d1cdc4a51
+    m_Address: MainHallUI
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: b1cf7e87ebfe63940a06cb1b970f2704
+    m_Address: Assets/UI/Sprites/item_ore_thunder.png
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: b45a864b9892c7f4f9459b3890295a38
+    m_Address: UI/Items/Characters/Btiyujianjiangli
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: b4d632f1cd2a2124e883aecc3a79db9b
+    m_Address: Assets/UI/Sprites/item_flame_core.png
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: b62ca0340d686be4d80d8adf5589b448
+    m_Address: UI/Items/Characters/bkimimaro
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: b8f02810b61b21a4893c106bd12d10df
+    m_Address: GachaResultPopup
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: c1be7d0c479634ef5a94afd88a3e827a
+    m_Address: Assets/RiftUI/GeneratedSprites/baked_9c3f35657eb33bc63446.png
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: c25e30b9a588a114f983e32a969e49d3
+    m_Address: UI/Items/Characters/A1zuozhu
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: c551ad065a10c7441a5112ed947e5692
+    m_Address: UI/Items/Characters/bzhinai
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: c5e7141a0a8b34e75985a7daaf057871
+    m_Address: Assets/RiftUI/GeneratedSprites/baked_6cb375b398b9861f6755.png
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: c6c77a08b15f71d45851132bc0c53c0b
+    m_Address: Assets/UI/Sprites/item_scroll.png
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: cb36a8ff50bc527499d34adedfd052c6
+    m_Address: UI/Items/Characters/cjinyin
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: d24f3fe89778fbf45882c925e9497657
+    m_Address: Assets/UI/Sprites/item_shard.png
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: d490e16e5887afc44ba031e285800bc8
+    m_Address: CharacterUI
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: d554d4a0f8b32da40822aacb9ce92d91
+    m_Address: UI/Items/Characters/cdingci
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: d6a7054f9b1f3704c90cd55543ea3015
+    m_Address: UI/Items/Characters/feiduan
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: d84f0a53516188c4c9577ca530a59315
+    m_Address: UIToastItem
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: daf79c0a00bb3d14dab04b3fda9b74ce
+    m_Address: BattleResultPanel
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: db0193f4218e1cd4f95a3994bcb68e40
+    m_Address: UI/Items/Characters/csakurasaishi
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: dcf0c3953ed516248915b58b423013b0
+    m_Address: UI/Items/Characters/csakurarenzhexinxiu
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: e13644743384bb544b77395c716d2842
+    m_Address: UI/Items/Characters/cgangzitie
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: e23505602924f0c4eac661aeb4f05fb6
+    m_Address: Assets/UI/Sprites/item_drink.png
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: e29a63a93f6b2dc409f410f6a2ab3d28
+    m_Address: UI/Items/Characters/Speien
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: e3c59312577c6da4da9da5ba7f0462aa
+    m_Address: UI/Items/Characters/chuahuo
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: eaaa3299008a6fe4db8828d77b7247fd
+    m_Address: UI/Items/Characters/bsakura
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: eeaa7ffb11eb9944093e49dfff5c7654
+    m_Address: UI/Items/Characters/bzuojin
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: effb3e935ffc7ae4e85fd18d3c110475
+    m_Address: UI/Items/Characters/bino
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: f0ada28a7daaee140b8b14f3003780d8
+    m_Address: UI/Items/Characters/ccilangfang
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: f44fa1ad436b7bb46a20316b6ef989ea
+    m_Address: UI/Characters/Character1
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: f75a32f5df6009044a21606a1cef2962
+    m_Address: UI/Items/Characters/brenchutian
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: fa448da238d644e58a0d25386cff466f
+    m_Address: Assets/RiftUI/GeneratedSprites/baked_295662af6fc27511af98.png
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  m_ReadOnly: 0
+  m_Settings: {fileID: 11400000, guid: 145c9c2610a3f794b90fd32e3a938dad, type: 2}
+  m_SchemaSet:
+    m_Schemas:
+    - {fileID: 11400000, guid: a0cb659025d82e446b7d3162174da3de, type: 2}
+    - {fileID: 11400000, guid: 5526c05d8b31e4241982a1d620a455d5, type: 2}

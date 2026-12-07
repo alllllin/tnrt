@@ -1,0 +1,460 @@
+[
+  {
+    "Id": 1,
+    "IdleAnimatorStateName": "Idle",
+    "RunAnimatorStateName": "Run",
+    "KnockdownAnimatorStateName": "Knockdown",
+    "GetupAnimatorStateName": "Getup",
+    "GroundHurtAnimatorStateNames": ["GroundHurt01", "GroundHurt02", "GroundHurt03", "GroundHurt04"],
+    "AirborneHurtAnimatorStateNames": ["Jifei0", "Jifei1", "Jifei2", "Jifei3"],
+    "MaxHealth": 100.0,
+    "HurtBox": {
+      "OffsetX": 0.0,
+      "OffsetY": 3.0,
+      "OffsetZ": 0.0,
+      "HalfExtentX": 1,
+      "HalfExtentY": 3.0,
+      "HalfExtentZ": 1
+    },
+    "Attacks": [
+      {
+        "Sequence": 1,
+        "AnimatorStateName": "Attack1",
+        "DurationSeconds": 0.36,
+        "ComboWindowStartSeconds": 0.20,
+        "ComboWindowEndSeconds": 0.36,
+        "HitWindows": [
+          {
+            "StartSeconds": 0.12,
+            "EndSeconds": 0.20,
+            "Damage": 5.0,
+            "GroundReaction": {
+              "HitStunSeconds": 0.40,
+              "LaunchVelocityY": 0.0,
+              "KnockbackDistanceX": 1.5,
+              "KnockbackDistanceZ": 0.0,
+              "KnockbackDurationSeconds": 0.15
+            },
+            "AirborneReaction": {
+              "HitStunSeconds": 0.40,
+              "LaunchVelocityY": 6.0,
+              "KnockbackDistanceX": 1.5,
+              "KnockbackDistanceZ": 0.0,
+              "KnockbackDurationSeconds": 0.15
+            },
+            "HitBox": {
+              "OffsetX": 2,
+              "OffsetY": 4,
+              "OffsetZ": 0.0,
+              "HalfExtentX": 1.5,
+              "HalfExtentY": 1.5,
+              "HalfExtentZ": 0.5
+            }
+          }
+        ],
+        "MotionKeys": [
+          {
+            "TimeSeconds": 0.00,
+            "OffsetX": 0.0,
+            "OffsetY": 0.0,
+            "OffsetZ": 0.0
+          },
+          {
+            "TimeSeconds": 0.16,
+            "OffsetX": 1.0,
+            "OffsetY": 0.0,
+            "OffsetZ": 0.0
+          },
+          {
+            "TimeSeconds": 0.32,
+            "OffsetX": 1.0,
+            "OffsetY": 0.0,
+            "OffsetZ": 0.0
+          }
+        ]
+      },
+      {
+        "Sequence": 2,
+        "AnimatorStateName": "Attack2",
+        "DurationSeconds": 1.24,
+        "ComboWindowStartSeconds": 0.60,
+        "ComboWindowEndSeconds": 0.72,
+        "HitWindows": [
+          {
+            "StartSeconds": 0.16,
+            "EndSeconds": 0.32,
+            "Damage": 5.0,
+            "GroundReaction": {
+              "HitStunSeconds": 0.44,
+              "LaunchVelocityY": 0.0,
+              "KnockbackDistanceX": 1.0,
+              "KnockbackDistanceZ": 0.0,
+              "KnockbackDurationSeconds": 0.22
+            },
+            "AirborneReaction": {
+              "HitStunSeconds": 0.44,
+              "LaunchVelocityY": 6.0,
+              "KnockbackDistanceX": 1.0,
+              "KnockbackDistanceZ": 0.0,
+              "KnockbackDurationSeconds": 0.22
+            },
+            "HitBox": {
+              "OffsetX": 1.5,
+              "OffsetY": 3,
+              "OffsetZ": 0.0,
+              "HalfExtentX": 2,
+              "HalfExtentY": 2,
+              "HalfExtentZ": 0.5
+            }
+          },
+          {
+            "StartSeconds": 0.48,
+            "EndSeconds": 0.60,
+            "Damage": 5.0,
+            "GroundReaction": {
+              "HitStunSeconds": 0.92,
+              "LaunchVelocityY": 0.0,
+              "KnockbackDistanceX": 2.5,
+              "KnockbackDistanceZ": 0.0,
+              "KnockbackDurationSeconds": 0.3
+            },
+            "AirborneReaction": {
+              "HitStunSeconds": 0.92,
+              "LaunchVelocityY": 6.0,
+              "KnockbackDistanceX": 2.5,
+              "KnockbackDistanceZ": 0.0,
+              "KnockbackDurationSeconds": 0.3
+            },
+            "HitBox": {
+              "OffsetX": 1.5,
+              "OffsetY": 4,
+              "OffsetZ": 0.0,
+              "HalfExtentX": 2.5,
+              "HalfExtentY": 2,
+              "HalfExtentZ": 0.5
+            }
+          }
+        ],
+        "MotionKeys": [
+          {
+            "TimeSeconds": 0.00,
+            "OffsetX": 0.0,
+            "OffsetY": 0.0,
+            "OffsetZ": 0.0
+          },
+          {
+            "TimeSeconds": 0.16,
+            "OffsetX": 1.5,
+            "OffsetY": 0.0,
+            "OffsetZ": 0.0
+          },
+          {
+            "TimeSeconds": 1.20,
+            "OffsetX": 1.5,
+            "OffsetY": 0.0,
+            "OffsetZ": 0.0
+          }
+        ]
+      },
+      {
+        "Sequence": 3,
+        "AnimatorStateName": "Attack3",
+        "DurationSeconds": 1.24,
+        "ComboWindowStartSeconds": 0.44,
+        "ComboWindowEndSeconds": 0.80,
+        "HitWindows": [
+          {
+            "StartSeconds": 0.28,
+            "EndSeconds": 0.44,
+            "Damage": 5.0,
+            "GroundReaction": {
+              "HitStunSeconds": 0.1,
+              "LaunchVelocityY": 18.0,
+              "KnockbackDistanceX": 10,
+              "KnockbackDistanceZ": 0.0,
+              "KnockbackDurationSeconds": 1.28
+            },
+            "AirborneReaction": {
+              "HitStunSeconds": 0.1,
+              "LaunchVelocityY": 12.0,
+              "KnockbackDistanceX": 10,
+              "KnockbackDistanceZ": 0.0,
+              "KnockbackDurationSeconds": 1.28
+            },
+            "HitBox": {
+              "OffsetX": 2.0,
+              "OffsetY": 4.0,
+              "OffsetZ": 0.0,
+              "HalfExtentX": 1.5,
+              "HalfExtentY": 1.5,
+              "HalfExtentZ": 0.5
+            }
+          }
+        ],
+        "MotionKeys": [
+          {
+            "TimeSeconds": 0.00,
+            "OffsetX": 0.0,
+            "OffsetY": 0.0,
+            "OffsetZ": 0.0
+          },
+          {
+            "TimeSeconds": 0.08,
+            "OffsetX": 0.2,
+            "OffsetY": 0.0,
+            "OffsetZ": 0.0
+          },
+          {
+            "TimeSeconds": 0.16,
+            "OffsetX": 0.5,
+            "OffsetY": 0.0,
+            "OffsetZ": 0.0
+          },
+          {
+            "TimeSeconds": 0.28,
+            "OffsetX": 3.0,
+            "OffsetY": 0.0,
+            "OffsetZ": 0.0
+          },
+          {
+            "TimeSeconds": 1.20,
+            "OffsetX": 3.0,
+            "OffsetY": 0.0,
+            "OffsetZ": 0.0
+          }
+        ]
+      },
+      {
+        "Sequence": 4,
+        "AnimatorStateName": "Attack4",
+        "DurationSeconds": 1.20,
+        "ComboWindowStartSeconds": 0.32,
+        "ComboWindowEndSeconds": 0.44,
+        "HitWindows": [
+          {
+            "StartSeconds": 0.12,
+            "EndSeconds": 0.32,
+            "Damage": 5.0,
+            "GroundReaction": {
+              "HitStunSeconds": 0.35,
+              "LaunchVelocityY": 18.0,
+              "KnockbackDistanceX": 3.0,
+              "KnockbackDistanceZ": 0.0,
+              "KnockbackDurationSeconds": 0.15
+            },
+            "AirborneReaction": {
+              "HitStunSeconds": 0.35,
+              "LaunchVelocityY": 4.0,
+              "KnockbackDistanceX": 5.0,
+              "KnockbackDistanceZ": 0.0,
+              "KnockbackDurationSeconds": 0.15
+            },
+            "IsSweepAttack": true,
+            "KnockdownReaction": {
+              "HitStunSeconds": 0.35,
+              "LaunchVelocityY": 18.0,
+              "KnockbackDistanceX": 5.0,
+              "KnockbackDistanceZ": 0.0,
+              "KnockbackDurationSeconds": 0.15
+            },
+            "HitBox": {
+              "OffsetX": 1.5,
+              "OffsetY": 2.5,
+              "OffsetZ": 0.0,
+              "HalfExtentX": 1.5,
+              "HalfExtentY": 2.5,
+              "HalfExtentZ": 0.5
+            }
+          }
+        ],
+        "MotionKeys": [
+          {
+            "TimeSeconds": 0.00,
+            "OffsetX": 0.0,
+            "OffsetY": 0.0,
+            "OffsetZ": 0.0
+          },
+          {
+            "TimeSeconds": 0.08,
+            "OffsetX": 0.20,
+            "OffsetY": 0.0,
+            "OffsetZ": 0.0
+          },
+          {
+            "TimeSeconds": 0.12,
+            "OffsetX": 5.0,
+            "OffsetY": 4.5,
+            "OffsetZ": 0.0
+          },
+          {
+            "TimeSeconds": 0.16,
+            "OffsetX": 5.0,
+            "OffsetY": 4.75,
+            "OffsetZ": 0.0
+          },
+          {
+            "TimeSeconds": 0.28,
+            "OffsetX": 5.0,
+            "OffsetY": 5.0,
+            "OffsetZ": 0.0
+          },
+          {
+            "TimeSeconds": 0.36,
+            "OffsetX": 5.0,
+            "OffsetY": 5.0,
+            "OffsetZ": 0.0
+          },
+          {
+            "TimeSeconds": 0.44,
+            "OffsetX": 5.5,
+            "OffsetY": 4.5,
+            "OffsetZ": 0.0
+          },
+          {
+            "TimeSeconds": 0.52,
+            "OffsetX": 6.0,
+            "OffsetY": 3.5,
+            "OffsetZ": 0.0
+          },
+          {
+            "TimeSeconds": 0.76,
+            "OffsetX": 7.0,
+            "OffsetY": 0.0,
+            "OffsetZ": 0.0
+          },
+          {
+            "TimeSeconds": 1.16,
+            "OffsetX": 7.0,
+            "OffsetY": 0.0,
+            "OffsetZ": 0.0
+          }
+        ]
+      },
+      {
+        "Sequence": 5,
+        "AnimatorStateName": "Attack5",
+        "DurationSeconds": 2.72,
+        "ComboWindowStartSeconds": 0.0,
+        "ComboWindowEndSeconds": 0.0,
+        "MovementCancelWindowStartSeconds": 1.20,
+        "MovementCancelWindowEndSeconds": 2.72,
+        "HitWindows": [
+          {
+            "StartSeconds": 0.08,
+            "EndSeconds": 0.36,
+            "Damage": 5.0,
+            "GroundReaction": {
+              "HitStunSeconds": 0.35,
+              "LaunchVelocityY": 9.0,
+              "KnockbackDistanceX": 3.0,
+              "KnockbackDistanceZ": 0.0,
+              "KnockbackDurationSeconds": 0.15
+            },
+            "AirborneReaction": {
+              "HitStunSeconds": 0.35,
+              "LaunchVelocityY": -6.0,
+              "KnockbackDistanceX": 3.0,
+              "KnockbackDistanceZ": 0.0,
+              "KnockbackDurationSeconds": 0.15
+            },
+            "IsSweepAttack": true,
+            "KnockdownReaction": {
+              "HitStunSeconds": 0.35,
+              "LaunchVelocityY": 12.0,
+              "KnockbackDistanceX": 3.0,
+              "KnockbackDistanceZ": 0.0,
+              "KnockbackDurationSeconds": 0.15
+            },
+            "HitBox": {
+              "OffsetX": 0.5,
+              "OffsetY": 2.5,
+              "OffsetZ": 0.0,
+              "HalfExtentX": 1.5,
+              "HalfExtentY": 2.5,
+              "HalfExtentZ": 0.5
+            }
+          },
+          {
+            "StartSeconds": 0.36,
+            "EndSeconds": 1.04,
+            "Damage": 5.0,
+            "GroundReaction": {
+              "HitStunSeconds": 0.35,
+              "LaunchVelocityY": 15.0,
+              "KnockbackDistanceX": 3.0,
+              "KnockbackDistanceZ": 0.0,
+              "KnockbackDurationSeconds": 0.15
+            },
+            "AirborneReaction": {
+              "HitStunSeconds": 0.35,
+              "LaunchVelocityY": 15.0,
+              "KnockbackDistanceX": 3.0,
+              "KnockbackDistanceZ": 0.0,
+              "KnockbackDurationSeconds": 0.15
+            },
+            "IsSweepAttack": true,
+            "KnockdownReaction": {
+              "HitStunSeconds": 0.35,
+              "LaunchVelocityY": 15.0,
+              "KnockbackDistanceX": 3.0,
+              "KnockbackDistanceZ": 0.0,
+              "KnockbackDurationSeconds": 0.15
+            },
+            "HitBox": {
+              "OffsetX": 0.5,
+              "OffsetY": 2.5,
+              "OffsetZ": 0.0,
+              "HalfExtentX": 2.5,
+              "HalfExtentY": 2.5,
+              "HalfExtentZ": 0.5
+            }
+          }
+        ],
+        "MotionKeys": [
+          {
+            "TimeSeconds": 0.00,
+            "OffsetX": 5.0,
+            "OffsetY": 0.0,
+            "OffsetZ": 0.0
+          },
+          {
+            "TimeSeconds": 0.08,
+            "OffsetX": 5.0,
+            "OffsetY": -2.5,
+            "OffsetZ": 0.0
+          },
+          {
+            "TimeSeconds": 0.32,
+            "OffsetX": 5.0,
+            "OffsetY": -5.0,
+            "OffsetZ": 0.0
+          },
+          {
+            "TimeSeconds": 0.36,
+            "OffsetX": 5.0,
+            "OffsetY": -5.0,
+            "OffsetZ": 0.0
+          },
+          {
+            "TimeSeconds": 0.40,
+            "OffsetX": 8.0,
+            "OffsetY": -5.0,
+            "OffsetZ": 0.0
+          },
+          {
+            "TimeSeconds": 0.44,
+            "OffsetX": 15.0,
+            "OffsetY": -5.0,
+            "OffsetZ": 0.0
+          },
+          {
+            "TimeSeconds": 2.68,
+            "OffsetX": 15.0,
+            "OffsetY": -5.0,
+            "OffsetZ": 0.0
+          }
+        ]
+      }
+    ]
+  }
+]

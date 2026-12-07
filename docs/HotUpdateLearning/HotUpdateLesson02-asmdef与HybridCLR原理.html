@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>热更新第 2 课：asmdef 和 HybridCLR 到底做了什么</title>
+  <style>
+    :root { --bg:#f6f7f9; --paper:#fff; --ink:#202733; --muted:#5b6675; --line:#dce1e8; --blue:#175cd3; --green:#067647; --orange:#b54708; }
+    * { box-sizing:border-box; }
+    body { margin:0; background:var(--bg); color:var(--ink); font:17px/1.8 system-ui,-apple-system,"Segoe UI","Microsoft YaHei",sans-serif; }
+    main { max-width:900px; margin:0 auto; padding:32px 20px 70px; }
+    h1 { font-size:clamp(29px,5vw,44px); line-height:1.2; margin:8px 0 12px; }
+    h2 { margin:42px 0 12px; font-size:27px; line-height:1.3; }
+    h3 { margin:0 0 6px; font-size:20px; }
+    p { max-width:76ch; }
+    .eyebrow { color:var(--blue); font-weight:700; }
+    .lead { color:var(--muted); font-size:20px; }
+    .box { background:var(--paper); border:1px solid var(--line); border-radius:8px; padding:20px; margin:14px 0; }
+    .idea { border-left:5px solid var(--blue); }
+    .project { border-left:5px solid var(--green); }
+    .warning { border-left:5px solid var(--orange); }
+    .flow { display:flex; align-items:stretch; gap:8px; margin:18px 0; }
+    .flow > div:not(.arrow) { flex:1; background:#edf4ff; border:1px solid #b8cdf5; border-radius:6px; padding:14px; text-align:center; }
+    .arrow { align-self:center; color:var(--blue); font-size:24px; }
+    .label { display:block; color:var(--muted); font-size:14px; line-height:1.45; margin-top:4px; }
+    code { background:#eef1f4; border-radius:4px; padding:2px 5px; font-size:.9em; }
+    pre { background:#202733; color:#f7f9fb; border-radius:8px; padding:16px; overflow:auto; line-height:1.55; }
+    table { width:100%; border-collapse:collapse; background:var(--paper); }
+    th,td { border:1px solid var(--line); padding:10px; text-align:left; vertical-align:top; }
+    th { background:#edf4ff; }
+    button { border:1px solid #9fb8e8; color:#174ea6; background:#fff; border-radius:6px; padding:8px 12px; cursor:pointer; font:inherit; }
+    button:hover { background:#edf4ff; }
+    .answer { display:none; margin-top:12px; color:var(--green); }
+    .answer.show { display:block; }
+    a { color:var(--blue); }
+    @media (max-width:650px) { .flow { display:block; } .arrow { text-align:center; transform:rotate(90deg); margin:4px; } table { font-size:15px; } }
+  </style>
+</head>
+<body>
+<main>
+  <div class="eyebrow">Tnaruto 热更新学习 · 第 2 课</div>
+  <h1>asmdef 是什么？HybridCLR 为什么能运行新 DLL？</h1>
+  <p class="lead">这一课只解决两个问题：Unity 为什么要把代码分成几个程序集，以及 HybridCLR 怎样让没有被提前编译进安装包的新代码运行起来。</p>
+
+  <h2>一、先理解“程序集”</h2>
+  <p>假设你有三个 C# 文件：</p>
+  <pre>A.cs
+B.cs
+C.cs</pre>
+  <p>编译器不会直接把它们变成可以运行的游戏。它会先把它们编译成一个代码文件。这个文件通常叫程序集（Assembly），常见形式就是一个 DLL。</p>
+  <pre>A.cs + B.cs + C.cs
+        ↓ C# 编译器
+GameLogic.dll</pre>
+  <p>所以，程序集可以先理解成：<strong>一组一起编译的 C# 代码</strong>。</p>
+  <div class="box idea"><strong>重要：</strong>DLL 不是“某个特殊的热更新文件”。普通程序也会使用 DLL。热更新只是把其中一部分 DLL 延迟到游戏运行以后再提供。</div>
+
+  <h2>二、asmdef 就是一张“分组和依赖说明书”</h2>
+  <p><code>asmdef</code> 是 Unity 的 Assembly Definition，中文可以理解成“程序集定义文件”。它告诉 Unity：</p>
+  <ul>
+    <li>这一组 C# 文件要编译成哪个程序集。</li>
+    <li>这个程序集可以使用哪些其他程序集。</li>
+    <li>它能不能用于某个平台。</li>
+  </ul>
+  <p>它不是代码，也不会自己下载资源，更不会自己实现热更新。它只是在编译阶段划分边界。</p>
+
+  <div class="box">
+    <h3>没有 asmdef 时</h3>
+    <p>很多脚本会被 Unity 放进一个很大的默认程序集，通常叫 <code>Assembly-CSharp</code>。所有代码混在一起，依赖关系不容易控制。</p>
+    <h3>有 asmdef 时</h3>
+    <p>Unity 可以把不同目录下的代码编译成不同的程序集。程序集之间要使用对方的类型，就要声明引用关系。</p>
+  </div>
+  <pre>Hotfix 代码 ──────引用──────> HotfixGameplayContracts
+       不能反过来引用
+
+意思是：Hotfix 可以使用稳定契约，稳定契约不能依赖 Hotfix。</pre>
+  <p>这里的“引用”不是运行时下载，而是编译时的关系：编译 <code>Hotfix</code> 时，编译器允许它使用 <code>HotfixGameplayContracts</code> 里面公开的类型。</p>
+
+  <h2>三、逐行看当前项目的两个 asmdef</h2>
+  <p>当前项目的 <code>Assets/Hotfix/Hotfix.asmdef</code> 很短：</p>
+  <pre>{
+  "name": "Hotfix",
+  "references": [
+    "HotfixGameplayContracts"
+  ]
+}</pre>
+  <p>逐行翻译：</p>
+  <table>
+    <tr><th>内容</th><th>人话</th></tr>
+    <tr><td><code>name: Hotfix</code></td><td>这一组代码编译成名为 Hotfix 的程序集，最后通常得到 Hotfix.dll。</td></tr>
+    <tr><td><code>references</code></td><td>Hotfix 可以使用 HotfixGameplayContracts 中的类型。</td></tr>
+  </table>
+  <p>另一个文件 <code>HotfixGameplayContracts.asmdef</code> 的 <code>noEngineReferences: true</code> 表示它不依赖 UnityEngine。这样它更像一份双方都能理解的纯 C# 约定，启动层和 Hotfix 层都可以依赖它。</p>
+  <div class="box project"><strong>当前项目的设计意图：</strong>把“不能随便变化的约定”单独放在 Contracts，把“会经常变化的玩法”放在 Hotfix。这样玩法可以更换，而双方沟通方式保持稳定。</div>
+
+  <h2>四、asmdef 和热更新是什么关系？</h2>
+  <p>它们有关，但不是同一个东西：</p>
+  <table>
+    <tr><th>问题</th><th>谁回答</th><th>作用</th></tr>
+    <tr><td>哪些文件编译在一起？</td><td>asmdef</td><td>划分程序集边界。</td></tr>
+    <tr><td>程序集能引用谁？</td><td>asmdef</td><td>控制编译依赖方向。</td></tr>
+    <tr><td>这个程序集是不是热更新程序集？</td><td>HybridCLR 配置</td><td>决定它是否按热更新方式编译和运行。</td></tr>
+    <tr><td>热更新 DLL 怎么到玩家电脑？</td><td>Addressables</td><td>负责资源交付。</td></tr>
+  </table>
+  <p>当前项目在 <code>ProjectSettings/HybridCLRSettings.asset</code> 中写了 <code>hotUpdateAssemblies: Hotfix</code>。这句话的意思是：名为 Hotfix 的程序集要被 HybridCLR 当作热更新程序集处理。</p>
+
+  <h2>五、为什么普通 IL2CPP 不能随便运行新 DLL？</h2>
+  <p>Unity 发布游戏时，通常不是把所有 C# 源码原样交给玩家。主程序会经历类似这样的过程：</p>
+  <pre>C# 代码
+  ↓
+C# 编译器：生成中间代码和程序集
+  ↓
+IL2CPP：把程序集转换成本地 C++/机器代码
+  ↓
+游戏安装包</pre>
+  <p>这种“提前把代码变成本地机器代码”的方式叫 AOT，也就是 Ahead Of Time，提前编译。</p>
+  <p>它的优点是运行效率和平台适配比较好。它的问题是：玩家拿到安装包以后，安装包里的主程序已经固定；新的 C# DLL 没有提前被 IL2CPP 转换成对应的本地代码，普通 IL2CPP 环境通常不能像桌面 .NET 那样直接加载并运行它。</p>
+
+  <h2>六、HybridCLR 做了什么</h2>
+  <p>HybridCLR 的名字可以拆成“混合运行环境”来理解：</p>
+  <div class="flow">
+    <div>安装包里的主程序<span class="label">仍然是 IL2CPP/AOT 本地代码</span></div>
+    <div class="arrow">+</div>
+    <div>运行时加载的 Hotfix DLL<span class="label">由 HybridCLR 的运行时能力执行</span></div>
+    <div class="arrow">=</div>
+    <div>混合运行<span class="label">原生代码 + 新的托管代码</span></div>
+  </div>
+  <p>它不是在玩家电脑上重新编译 DLL。它主要做两件事：</p>
+  <ol>
+    <li>在 Unity 的 IL2CPP 运行环境中，增加对热更新程序集的加载支持。</li>
+    <li>提供能够读取并执行热更新程序集 IL 代码的运行时能力。</li>
+  </ol>
+  <p>IL 可以先理解成“C# 编译器生成的、还没有变成具体机器码的代码指令”。HybridCLR 的运行时可以读取这些指令并执行它们，所以 Hotfix DLL 不需要在玩家电脑上再次经过 IL2CPP。</p>
+  <div class="box idea"><strong>一句话：</strong>IL2CPP 负责把安装包里的稳定代码提前编译好；HybridCLR 让运行中的程序多了一条“读取并解释执行新 DLL 指令”的路。</div>
+
+  <h2>七、为什么叫 Hybrid（混合）</h2>
+  <p>因为运行时不是所有代码都走同一条路：</p>
+  <table>
+    <tr><th>代码</th><th>运行方式</th></tr>
+    <tr><td>安装包里的 AOT 主程序</td><td>已经转换好的本地代码，直接运行。</td></tr>
+    <tr><td>下载的 Hotfix DLL</td><td>由 HybridCLR 运行时读取 IL 并执行。</td></tr>
+    <tr><td>Hotfix 调用主程序已有能力</td><td>通过运行时桥接，从热更代码跳到 AOT 代码。</td></tr>
+  </table>
+  <p>这就是“混合”：一部分是提前编译的原生代码，一部分是运行时加载的托管代码。不是把新的 DLL 变成了 AOT，而是让两种代码在同一个进程里协作。</p>
+
+  <h2>八、AOT 元数据先只理解到这里</h2>
+  <p>你之前看到过 <code>LoadMetadataForAOTAssembly</code>。现在只需要知道：</p>
+  <p>有些泛型代码在 AOT 编译时没有留下足够的类型信息。HybridCLR 可以额外加载一份元数据，帮助运行时理解这些类型。它像“字典”或“说明书”，不是新的玩法代码。</p>
+  <pre>Hotfix.dll                  = 新玩法代码
+AOT 元数据 DLL              = 帮助运行时理解某些 AOT 类型的信息
+HotfixGameplayContracts      = AOT 与 Hotfix 之间的稳定约定</pre>
+  <p>这三个东西职责不同，不能混为一谈。下一课再用泛型例子解释为什么有时必须加载 AOT 元数据。</p>
+
+  <h2>九、回到当前项目的完整关系</h2>
+  <pre>Hotfix.asmdef
+    ↓ 编译出 Hotfix.dll
+ProjectSettings/HybridCLRSettings.asset
+    ↓ 声明 Hotfix 是热更新程序集
+Addressables 的 HotfixDll 地址
+    ↓ 把 Hotfix.dll 交付到玩家电脑
+HybridCLRLoader
+    ↓ Assembly.Load(byte[])
+HybridCLR 运行时
+    ↓ 执行 DLL 里的 IL 指令
+HotfixEntry.Run()
+    ↓
+新的玩法逻辑开始工作</pre>
+  <div class="box warning"><strong>不要把这些话混成一句：</strong>“asmdef 让代码可以热更新”不准确；“Addressables 执行 DLL”不准确；“HybridCLR 下载 DLL”也不准确。准确说法是：asmdef 划分程序集，HybridCLR 配置指定热更新程序集，Addressables 交付 DLL，HybridCLR 运行 DLL。</div>
+
+  <h2>十、只做一个小练习</h2>
+  <div class="box idea">
+    <p>当前项目中，<code>Hotfix.asmdef</code> 的作用是什么？</p>
+    <button onclick="document.getElementById('answer').classList.toggle('show')">显示参考答案</button>
+    <p id="answer" class="answer">它把 Hotfix 目录中的代码定义成一个独立程序集，并声明这个程序集可以使用 HotfixGameplayContracts。它本身不负责下载，也不负责运行时加载。</p>
+  </div>
+  <p>你可以先用自己的话回答这个问题。等你回答后，我们再进入下一小步：从 <code>Assembly.Load(byte[])</code> 这一行代码开始，追踪 DLL 是怎样真正进入运行时的。</p>
+
+  <h2>参考资料</h2>
+  <p><a href="./RESOURCES.md">本课程资料清单</a> · <a href="https://docs.unity3d.com/Manual/ScriptCompilationAssemblyDefinitionFiles.html">Unity 官方：Assembly Definition Files</a> · <a href="https://hybridclr.doc.code-philosophy.com/">HybridCLR 官方文档</a></p>
+</main>
+</body>
+</html>

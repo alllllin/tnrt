@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>热更新入门：先搞懂它在解决什么问题</title>
+  <style>
+    :root { --bg:#f6f7f9; --paper:#fff; --ink:#202733; --muted:#5b6675; --line:#dce1e8; --blue:#175cd3; --green:#067647; --orange:#b54708; }
+    * { box-sizing:border-box; }
+    body { margin:0; background:var(--bg); color:var(--ink); font:17px/1.8 system-ui,-apple-system,"Segoe UI","Microsoft YaHei",sans-serif; }
+    main { max-width:850px; margin:0 auto; padding:32px 20px 70px; }
+    h1 { font-size:clamp(29px,5vw,44px); line-height:1.2; margin:8px 0 12px; }
+    h2 { margin:42px 0 12px; font-size:27px; line-height:1.3; }
+    h3 { margin:0 0 6px; font-size:20px; }
+    p { max-width:72ch; }
+    .eyebrow { color:var(--blue); font-weight:700; }
+    .lead { color:var(--muted); font-size:20px; }
+    .box { background:var(--paper); border:1px solid var(--line); border-radius:8px; padding:20px; margin:14px 0; }
+    .idea { border-left:5px solid var(--blue); }
+    .project { border-left:5px solid var(--green); }
+    .warning { border-left:5px solid var(--orange); }
+    .flow { display:flex; align-items:stretch; gap:8px; margin:18px 0; }
+    .flow > div:not(.arrow) { flex:1; background:#edf4ff; border:1px solid #b8cdf5; border-radius:6px; padding:14px; text-align:center; }
+    .arrow { align-self:center; color:var(--blue); font-size:24px; }
+    .label { display:block; color:var(--muted); font-size:14px; line-height:1.45; margin-top:4px; }
+    code { background:#eef1f4; border-radius:4px; padding:2px 5px; font-size:.9em; }
+    pre { background:#202733; color:#f7f9fb; border-radius:8px; padding:16px; overflow:auto; line-height:1.55; }
+    button { border:1px solid #9fb8e8; color:#174ea6; background:#fff; border-radius:6px; padding:8px 12px; cursor:pointer; font:inherit; }
+    button:hover { background:#edf4ff; }
+    .answer { display:none; margin-top:12px; color:var(--green); }
+    .answer.show { display:block; }
+    a { color:var(--blue); }
+    @media (max-width:650px) { .flow { display:block; } .arrow { text-align:center; transform:rotate(90deg); margin:4px; } }
+  </style>
+</head>
+<body>
+<main>
+  <div class="eyebrow">Tnaruto 热更新学习 · 第 1 课（真正入门）</div>
+  <h1>先别学名词：热更新到底想做什么？</h1>
+  <p class="lead">你只需要先理解一件事：游戏已经安装到玩家电脑后，我们想不重新下载、安装整个游戏，也能替换一部分玩法代码或资源。</p>
+
+  <h2>一、先想象“普通游戏”</h2>
+  <p>你用 Unity 做好游戏，点击打包。Unity 会把很多东西装进一个可以运行的程序里：有游戏代码，也有图片、声音、预制体和场景。玩家拿到这个程序后，就可以运行游戏。</p>
+  <div class="box idea"><h3>一个生活类比</h3><p>把“已安装的游戏”想象成一本已经印刷好的书。书里的文字是代码，插图是资源。普通更新相当于重新印一本新书，玩家要下载完整的新版本。</p></div>
+  <p>热更新想做的是：书的大部分内容不变，只给玩家一张新的章节，游戏启动时把新章节接上去。</p>
+
+  <h2>二、热更新必须解决两个问题</h2>
+  <div class="box">
+    <h3>问题 1：新东西放在哪里？</h3>
+    <p>玩家的电脑里没有新代码，所以新代码必须从服务器下载。还要知道它的地址、大小、是否下载完整，以及它依赖哪些图片或其他文件。</p>
+    <h3>问题 2：下载后谁来执行新代码？</h3>
+    <p>下载下来的代码只是一个文件。游戏还要有能力把这个文件读进内存，并调用里面的方法。</p>
+  </div>
+  <p>在本项目中，这两个问题分别由两个工具负责：</p>
+  <div class="flow">
+    <div>Addressables<span class="label">负责找到和下载新文件</span></div>
+    <div class="arrow">+</div>
+    <div>HybridCLR<span class="label">负责让游戏执行新的 C# 代码</span></div>
+    <div class="arrow">=</div>
+    <div>代码热更新<span class="label">下载、读入、执行</span></div>
+  </div>
+
+  <h2>三、Addressables：游戏里的“快递系统”</h2>
+  <p>先不要把它当成复杂框架。你可以把 Addressables 理解成一个快递系统，它解决的是“资源怎么交付”。</p>
+  <div class="box">
+    <h3>地址（Address）</h3>
+    <p>每个文件有一个名字，像快递单上的收件地址。例如本项目给热更 DLL 起的地址是 <code>HotfixDll</code>。代码只要说“我要 HotfixDll”，不用知道它实际在哪个 bundle 文件里。</p>
+    <h3>资源包（Bundle）</h3>
+    <p>服务器不会把每个小文件都单独管理，通常会把文件打包成一个 bundle。可以把 bundle 想成一个快递箱，里面装着 DLL、图片或配置。</p>
+    <h3>目录（Catalog）</h3>
+    <p>Catalog 是一张“地址簿”：它记录 <code>HotfixDll</code> 对应哪个快递箱、快递箱从哪里下载、文件有没有变化。它不是 DLL 本身，只是查找表。</p>
+  </div>
+  <pre>代码说：我要 "HotfixDll"
+        ↓
+Addressables 查目录：它在哪个 bundle？
+        ↓
+检查本地有没有这个 bundle
+        ↓
+没有就从服务器下载并缓存
+        ↓
+把 bundle 里的文件交给游戏</pre>
+  <div class="box project"><strong>对应当前项目：</strong> <code>RemoteHotfixGroup</code> 是一个资源分组；它里面有一个地址叫 <code>HotfixDll</code>。分组配置决定这个资源从本地还是远程读取。</div>
+
+  <h2>四、HybridCLR：游戏里的“新代码执行能力”</h2>
+  <p>普通 C# 源码不能直接发给玩家运行。它会先被编译成一种叫 DLL 的文件。DLL 可以简单理解成“已经编译好的 C# 代码文件”。</p>
+  <p>传统的 Unity IL2CPP 打包，会在打包时把代码提前转换成机器能直接执行的形式。这样运行效率好，但安装包发布后，原来的代码已经固定了，不能直接把另一份 C# DLL 塞进去执行。</p>
+  <p>HybridCLR 给 Unity 增加了一条能力：允许游戏在运行时加载指定的 C# DLL，并执行 DLL 里的代码。</p>
+  <div class="box idea"><strong>因此 HybridCLR 不是下载器。</strong>它不负责从服务器找文件，也不负责缓存文件。它只负责“文件已经拿到手以后，怎样让里面的 C# 代码运行起来”。</div>
+
+  <h2>五、把两者连成一次真实热更新</h2>
+  <p>假设你把“增加金币的规则”改了，生成了新的 Hotfix DLL，并上传到服务器。玩家下次启动游戏时，大致发生下面这些事：</p>
+  <ol>
+    <li>游戏先启动一小段不会被热更的启动代码。</li>
+    <li>启动代码问 Addressables：“服务器上的资源目录有没有变化？”</li>
+    <li>Addressables 找到新的 <code>HotfixDll</code>，下载它所在的 bundle。</li>
+    <li>游戏从 Addressables 取出 DLL 的二进制内容。</li>
+    <li>HybridCLR 把 DLL 加载到当前游戏进程里。</li>
+    <li>启动代码调用 DLL 约定好的入口方法，新的规则开始工作。</li>
+  </ol>
+  <div class="box warning"><strong>一个很重要的限制：</strong>这通常发生在启动阶段。DLL 加载后，旧代码不会像换插件一样自动从内存中消失；如果要换另一份代码，通常要重启游戏。</div>
+
+  <h2>六、回到 Tnaruto：只看 5 个角色</h2>
+  <p>现在再看项目名词，它们就只是下面 5 个角色。先不要记字段：</p>
+  <div class="box project">
+    <p><strong>1. GameInitializer：</strong>游戏启动总管。它负责说“现在开始准备游戏”。</p>
+    <p><strong>2. HotUpdateManager：</strong>热更新总管。它按顺序安排检查、下载、加载和调用。</p>
+    <p><strong>3. AddressablesUpdater：</strong>下载员。它调用 Addressables 检查目录、下载资源、读取 DLL 文件。</p>
+    <p><strong>4. HybridCLRLoader：</strong>代码装载员。它把 DLL 交给 HybridCLR/运行时，并找到入口方法。</p>
+    <p><strong>5. HotfixEntry：</strong>新代码的“门把手”。启动代码不知道里面有多少玩法，只约定调用 <code>HotfixEntry.Run()</code>，让新代码自己开始注册逻辑。</p>
+  </div>
+  <pre>GameInitializer
+    找 HotUpdateManager
+        找 AddressablesUpdater 下载 DLL
+        找 HybridCLRLoader 加载 DLL
+        找 HotfixEntry.Run() 开始执行新代码</pre>
+
+  <h2>七、项目中的一个具体例子</h2>
+  <p>当前 Hotfix 代码里有一个很小的例子：它注册“增加金币奖励使用 DevelopmentB 规则”。主程序以后要判断奖励规则时，通过一个稳定的桥接方法询问，而不是直接依赖 Hotfix 里的具体类。</p>
+  <p>这可以先理解成：</p>
+  <div class="box">
+    <p>主程序说：<strong>“我需要知道金币奖励规则。”</strong></p>
+    <p>Hotfix 说：<strong>“现在使用 B 规则。”</strong></p>
+    <p>主程序不需要知道 Hotfix 内部是怎么计算的，只需要知道双方约定好的“问答方式”。</p>
+  </div>
+  <p>这就是为什么热更系统通常会保留一小部分不能随便变化的“约定”。下一课我们再给这部分正式命名，现在只把它当成两边都能理解的接口。</p>
+
+  <h2>八、今天只检查一个理解点</h2>
+  <div class="box idea">
+    <p>请你不用记英文名词，只回答这句话：</p>
+    <p><strong>如果服务器上有一份新的玩法代码，Addressables 和 HybridCLR 分别做什么？</strong></p>
+    <p>你可以只用“下载”和“执行”两个词回答。答对以后，我再带你看项目里的第一行真实代码。</p>
+  </div>
+
+  <h2>参考资料</h2>
+  <p><a href="./RESOURCES.md">本课程资料清单</a> · <a href="https://hybridclr.doc.code-philosophy.com/">HybridCLR 官方文档</a> · <a href="https://docs.unity3d.com/Packages/com.unity.addressables@1.22/manual/index.html">Addressables 1.22 手册</a></p>
+</main>
+</body>
+</html>

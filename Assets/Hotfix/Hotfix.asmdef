@@ -1,0 +1,6 @@
+{
+	"name": "Hotfix",
+	"references": [
+		"HotfixGameplayContracts"
+	]
+}

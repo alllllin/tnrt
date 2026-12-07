@@ -1,0 +1,17 @@
+D:\game explore\Tnaruto\build-check\bin\Debug\net8.0\HfsmCoreCompile.deps.json
+D:\game explore\Tnaruto\build-check\bin\Debug\net8.0\HfsmCoreCompile.dll
+D:\game explore\Tnaruto\build-check\bin\Debug\net8.0\HfsmCoreCompile.pdb
+D:\game explore\Tnaruto\build-check\obj\Debug\net8.0\HfsmCoreCompile.GeneratedMSBuildEditorConfig.editorconfig
+D:\game explore\Tnaruto\build-check\obj\Debug\net8.0\HfsmCoreCompile.csproj.CoreCompileInputs.cache
+D:\game explore\Tnaruto\build-check\obj\Debug\net8.0\HfsmCoreCompile.dll
+D:\game explore\Tnaruto\build-check\obj\Debug\net8.0\refint\HfsmCoreCompile.dll
+D:\game explore\Tnaruto\build-check\obj\Debug\net8.0\HfsmCoreCompile.pdb
+D:\game explore\Tnaruto\build-check\obj\Debug\net8.0\ref\HfsmCoreCompile.dll
+D:\game explore\Tnaruto\build-check\obj\Debug\net8.0\HfsmCoreCompile.AssemblyInfoInputs.cache
+D:\game explore\Tnaruto\build-check\obj\Debug\net8.0\HfsmCoreCompile.AssemblyInfo.cs
+D:\game explore\Tnaruto\build-check\bin\Debug\net8.0\HfsmCoreCompile.runtimeconfig.json
+D:\game explore\Tnaruto\build-check\obj\Debug\net8.0\HfsmCoreCompile.genruntimeconfig.cache
+D:\game explore\Tnaruto\build-check\bin\verify\HfsmCoreCompile.deps.json
+D:\game explore\Tnaruto\build-check\bin\verify\HfsmCoreCompile.runtimeconfig.json
+D:\game explore\Tnaruto\build-check\bin\verify\HfsmCoreCompile.dll
+D:\game explore\Tnaruto\build-check\bin\verify\HfsmCoreCompile.pdb

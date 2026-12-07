@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>热更新第 6 课：AOT 元数据与泛型</title>
+  <style>
+    :root { --bg:#f5f7fa; --paper:#fff; --ink:#202733; --muted:#5b6675; --line:#dce1e8; --blue:#175cd3; --green:#067647; --orange:#b54708; --purple:#6941c6; }
+    * { box-sizing:border-box; }
+    body { margin:0; background:var(--bg); color:var(--ink); font:17px/1.8 system-ui,-apple-system,"Segoe UI","Microsoft YaHei",sans-serif; }
+    main { max-width:920px; margin:0 auto; padding:32px 20px 72px; }
+    h1 { font-size:clamp(29px,5vw,44px); line-height:1.2; margin:8px 0 12px; }
+    h2 { margin:42px 0 12px; font-size:27px; line-height:1.3; }
+    h3 { margin:0 0 6px; font-size:20px; }
+    p { max-width:78ch; }
+    .eyebrow { color:var(--blue); font-weight:700; }
+    .lead { color:var(--muted); font-size:20px; }
+    .box { background:var(--paper); border:1px solid var(--line); border-radius:8px; padding:20px; margin:14px 0; }
+    .idea { border-left:5px solid var(--blue); }
+    .project { border-left:5px solid var(--green); }
+    .warning { border-left:5px solid var(--orange); }
+    .term { border-left:5px solid var(--purple); }
+    .two { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+    code { background:#eef1f4; border-radius:4px; padding:2px 5px; font-size:.9em; }
+    pre { background:#202733; color:#f7f9fb; border-radius:8px; padding:16px; overflow:auto; line-height:1.55; }
+    table { width:100%; border-collapse:collapse; background:var(--paper); }
+    th,td { border:1px solid var(--line); padding:10px; text-align:left; vertical-align:top; }
+    th { background:#edf4ff; }
+    button { border:1px solid #9fb8e8; color:#174ea6; background:#fff; border-radius:6px; padding:8px 12px; cursor:pointer; font:inherit; }
+    button:hover { background:#edf4ff; }
+    .answer { display:none; margin-top:12px; color:var(--green); }
+    .answer.show { display:block; }
+    .flow { display:flex; align-items:stretch; gap:8px; margin:18px 0; }
+    .flow > div:not(.arrow) { flex:1; background:#fff; border:1px solid #b8cdf5; border-radius:6px; padding:14px; text-align:center; }
+    .arrow { align-self:center; color:var(--blue); font-size:24px; }
+    .label { display:block; color:var(--muted); font-size:14px; line-height:1.45; margin-top:4px; }
+    a { color:var(--blue); }
+    @media (max-width:650px) { .two { grid-template-columns:1fr; } .flow { display:block; } .arrow { text-align:center; transform:rotate(90deg); margin:4px; } table { font-size:15px; } }
+  </style>
+</head>
+<body>
+<main>
+  <div class="eyebrow">Tnaruto 热更新学习 · 第 6 课</div>
+  <h1>为什么要给 AOT 程序补一份“元数据”？</h1>
+  <p class="lead">这一课只解决一个问题：<code>RuntimeApi.LoadMetadataForAOTAssembly(...)</code> 究竟在加载什么，以及它为什么和泛型有关。</p>
+
+  <h2>一、先把“泛型”说成人话</h2>
+  <p>泛型就是“先写一个通用模板，使用时再告诉它具体装什么”。比如购物袋的模板可以装不同东西：</p>
+  <pre>List&lt;int&gt; numbers = new List&lt;int&gt;();
+List&lt;string&gt; names = new List&lt;string&gt;();</pre>
+  <p><code>List</code> 可以理解成“能放多个东西的列表”。尖括号里的内容说明列表里放什么：</p>
+  <div class="two">
+    <div class="box idea"><h3><code>List&lt;int&gt;</code></h3><p>这是一个只能放整数的列表，例如 <code>1</code>、<code>2</code>、<code>100</code>。</p></div>
+    <div class="box idea"><h3><code>List&lt;string&gt;</code></h3><p>这是一个只能放文字的列表，例如 <code>"A"</code>、<code>"B"</code>。</p></div>
+  </div>
+  <p>这里的 <code>int</code> 和 <code>string</code> 不是列表本身，而是把模板填好后得到的具体类型。<code>T</code> 常被用作“还没决定的类型”的占位符。</p>
+
+  <h2>二、你已经见过的 <code>Func&lt;T&gt;</code> 也是同一个思想</h2>
+  <pre>Func&lt;AddGoldRewardType&gt; provider</pre>
+  <p>把它拆开看：</p>
+  <table>
+    <tr><th>部分</th><th>意思</th></tr>
+    <tr><td><code>Func</code></td><td>C# 提供的“方法形状模板”。它代表一个可以被调用的方法。</td></tr>
+    <tr><td><code>&lt;AddGoldRewardType&gt;</code></td><td>把模板填成“这个方法最后返回 AddGoldRewardType”。</td></tr>
+    <tr><td><code>provider</code></td><td>变量名，保存那个方法。</td></tr>
+  </table>
+  <p>因此 <code>Func&lt;AddGoldRewardType&gt;</code> 不是一个奖励值，而是“一个不接收输入、以后会返回奖励类型的方法”。这和你上一题的结论完全一致。</p>
+
+  <h2>三、AOT 为什么可能“不认识”热更代码用到的东西</h2>
+  <p>AOT 的意思是“提前编译”。项目打包时，IL2CPP 会根据当时能看到的代码，把主程序编译好。可是 Hotfix DLL 是之后才下载的，打包主程序时它的未来代码并不一定能被完整看见。</p>
+  <p>举一个简化例子：</p>
+  <pre>// 打包主程序时看得到的代码
+List&lt;int&gt; values = new List&lt;int&gt;();
+
+// 未来才下载的 Hotfix DLL 里可能出现
+List&lt;SomeHotfixType&gt; values = new List&lt;SomeHotfixType&gt;();</pre>
+  <p>主程序提前编译时，可能没有为 Hotfix 将要使用的某些 AOT 泛型代码准备完整的运行信息。这里的“信息”不是业务数据，而是运行时用来理解类型、方法、参数和泛型关系的描述。</p>
+  <div class="box warning"><strong>注意：</strong>这不等于“IL2CPP 完全不能运行任何热更代码”。HybridCLR 会让 IL2CPP 具备运行热更 IL 的能力；AOT 元数据是为了在某些 AOT 泛型场景下，让运行时补齐它理解这些类型和方法所需要的信息。</div>
+
+  <h2>四、<code>LoadMetadataForAOTAssembly</code> 逐词翻译</h2>
+  <pre>RuntimeApi.LoadMetadataForAOTAssembly(
+    aotMetadataBytes,
+    HomologousImageMode.SuperSet);</pre>
+  <table>
+    <tr><th>名字</th><th>人话</th></tr>
+    <tr><td><code>RuntimeApi</code></td><td>HybridCLR 提供的一组运行时工具。运行时就是游戏正在运行的阶段。</td></tr>
+    <tr><td><code>Load</code></td><td>加载。</td></tr>
+    <tr><td><code>Metadata</code></td><td>元数据，也就是“描述代码结构的信息”，例如类型、方法和泛型关系。</td></tr>
+    <tr><td><code>ForAOTAssembly</code></td><td>这份元数据是给 AOT 程序集使用的。</td></tr>
+    <tr><td><code>aotMetadataBytes</code></td><td>装着这份元数据 DLL 内容的字节数组。它不是 Hotfix 业务 DLL。</td></tr>
+  </table>
+  <p>所以整句的意思是：<strong>把一份给 AOT 程序集用的补充描述信息交给 HybridCLR 运行时。</strong>它不是在调用 Hotfix 的业务方法，也不是在下载资源；下载已经由 Addressables 完成了。</p>
+
+  <h2>五、直接回答你的问题：元数据告诉谁什么？</h2>
+  <p>你的两个猜测分别对应两个不同的地方。我们把它们分开：</p>
+  <table>
+    <tr><th>来源</th><th>它描述什么</th><th>谁使用它</th></tr>
+    <tr><td>Hotfix DLL 自带的元数据</td><td>Hotfix 里有哪些程序集、类、方法、字段，以及方法的参数和返回类型。</td><td>HybridCLR 运行时。它靠这些信息找到 <code>Hotfix.HotfixEntry.Run</code>，反射也靠这些信息工作。</td></tr>
+    <tr><td>AOT 元数据 DLL</td><td>已经提前编译进主程序的 AOT 程序集有哪些类型、方法和泛型关系。</td><td>HybridCLR 运行时。它在执行 Hotfix IL 时，需要这些信息来理解 Hotfix 正在调用的 AOT 泛型代码。</td></tr>
+    <tr><td>asmdef 和 Contracts</td><td>程序集之间允许谁引用谁，以及双方约定的接口、枚举和方法。</td><td>C# 编译器和项目代码。它们不是运行时元数据加载器。</td></tr>
+  </table>
+  <div class="box idea">
+    <h3>一句话边界</h3>
+    <p><strong>Hotfix DLL 的元数据</strong>解决“运行时怎么认识 Hotfix 里的类和方法”；<strong>AOT 元数据</strong>解决“运行时怎么理解 Hotfix 正在使用的某些 AOT 泛型代码”。</p>
+  </div>
+
+  <h2>六、元数据不是“把字段复制给另一边”</h2>
+  <p>可以把一段代码想成一本书：</p>
+  <div class="two">
+    <div class="box project"><h3>代码本体</h3><p>书里的正文，也就是 IL 指令或已经编译出的机器码。它描述“要做什么”。</p></div>
+    <div class="box project"><h3>元数据</h3><p>书的目录和索引，记录“有哪些章节、章节叫什么、需要哪些参数、返回什么类型”。</p></div>
+  </div>
+  <p>目录不会把另一本书的正文复制过来。它只让阅读器知道正文的结构在哪里、怎么查找。对应到本项目：</p>
+  <pre>HotfixEntry.Run
+    ├─ Hotfix DLL 元数据：存在 HotfixEntry 和 Run
+    └─ Hotfix DLL IL：Run 内部具体执行哪些指令
+
+某个 AOT 泛型方法
+    └─ AOT 元数据：补充它的类型、方法和泛型描述</pre>
+  <p>因此，AOT 元数据不会把主程序的接口“复制”进 Hotfix。主程序里的接口本来就已经存在于 AOT 程序集中，Hotfix 是通过编译引用和运行时类型解析去使用它们的。</p>
+
+  <h2>七、把它和当前的 Bridge 对上</h2>
+  <p>当前项目的 Bridge 是另一条机制。它解决的是“主程序和 Hotfix 之间如何稳定传递业务结果”，而不是“运行时如何认识类型”。</p>
+  <pre>// Contracts 程序集：双方都能引用的稳定约定
+public static void RegisterAddGoldRewardProvider(
+    Func&lt;AddGoldRewardType&gt; provider) { ... }
+
+// Hotfix 程序集：把自己的规则交给约定好的入口
+HotfixGameplayBridge.RegisterAddGoldRewardProvider(
+    () =&gt; AddGoldRewardType.DevelopmentB);</pre>
+  <table>
+    <tr><th>问题</th><th>负责它的东西</th></tr>
+    <tr><td>Hotfix 里有没有 <code>HotfixEntry.Run</code>？</td><td>Hotfix DLL 的元数据、反射和 <code>Assembly.Load</code>。</td></tr>
+    <tr><td>Hotfix 能不能引用 <code>HotfixGameplayBridge</code>？</td><td><code>Hotfix.asmdef</code> 对 Contracts 程序集的引用，以及运行时已有的 Contracts 程序集。</td></tr>
+    <tr><td>主程序能不能执行 Hotfix 的 IL？</td><td>HybridCLR 的运行时支持。</td></tr>
+    <tr><td>某些 AOT 泛型方法的描述是否完整？</td><td>需要时由 <code>LoadMetadataForAOTAssembly</code> 补充。</td></tr>
+  </table>
+
+  <h2>八、当前项目里的真实顺序</h2>
+  <div class="flow">
+    <div>Addressables<span class="label">找到并读取资源</span></div>
+    <div class="arrow">→</div>
+    <div>AOT 元数据<span class="label">如果有，就先补充运行信息</span></div>
+    <div class="arrow">→</div>
+    <div>Hotfix DLL<span class="label">再加载热更业务程序集</span></div>
+    <div class="arrow">→</div>
+    <div>入口方法<span class="label">最后才执行 Run</span></div>
+  </div>
+  <p>对应代码在 <code>HybridCLRLoader.LoadHotfixCode</code>：先检查 <code>aotMetadataBytes</code>，有内容时调用 <code>LoadMetadataForAOTAssembly</code>；随后才调用 <code>Assembly.Load(hotfixDllBytes)</code>。</p>
+  <div class="box project">
+    <h3>当前项目的状态</h3>
+    <p><code>Assets/Scripts/Applications/GameRoot/GameLaunchSettings.cs</code> 中的 <code>AotMetadataKey</code> 当前是 <code>null</code>，所以启动配置没有指定 AOT 元数据资源。加载器也明确写了：元数据为空时跳过补全。</p>
+    <p>这只能说明当前这份 Hotfix 代码暂时没有触发需要这份补充信息的场景，不能推导成“项目永远不需要 AOT 元数据”。以后 Hotfix 使用新的泛型场景时，要重新检查和生成它。</p>
+    <p>另外，<code>GameLaunchSettings.HotfixEntryTypeName</code> 和 <code>HotfixEntryMethodName</code> 当前也是空字符串。<code>HotUpdateManager</code> 只有在两个名字都不为空时才会调用入口，所以正式启动路径当前可能只加载 DLL，不执行 <code>HotfixEntry.Run</code>；<code>Assets/Scripts/Test/HotUpdateTest.cs</code> 才显式传入 <code>Hotfix.HotfixEntry</code> 和 <code>Run</code> 来测试完整调用。</p>
+  </div>
+
+  <h2>九、四样东西不要混淆</h2>
+  <table>
+    <tr><th>东西</th><th>负责什么</th></tr>
+    <tr><td>Hotfix 业务 DLL</td><td>真正新增或修改的 C# 业务代码。</td></tr>
+    <tr><td>AOT 元数据 DLL</td><td>帮助 HybridCLR 理解某些 AOT 泛型代码的补充描述信息。</td></tr>
+    <tr><td>Addressables Bundle</td><td>资源交付容器，可以装 DLL、图片、预制体等。</td></tr>
+    <tr><td><code>AOTGenericReferences.cs</code></td><td>HybridCLR 生成的引用记录文件，用来记录构建时分析到的 AOT 泛型引用；它不等于运行时下载的元数据 DLL。</td></tr>
+  </table>
+
+  <h2>十、这课只做一个小练习</h2>
+  <div class="box term">
+    <p>请先自己回答，不要急着看答案：</p>
+    <pre>List&lt;string&gt; names
+Func&lt;AddGoldRewardType&gt; provider</pre>
+    <p>问题：这两处尖括号里的类型，分别告诉了程序什么？它们分别代表“装东西的容器”，还是“以后可以调用的方法”？</p>
+    <button type="button" onclick="document.getElementById('answer').classList.toggle('show')">显示参考答案</button>
+    <div id="answer" class="answer">参考答案：<code>List&lt;string&gt;</code> 是一个只能放文字的列表；<code>Func&lt;AddGoldRewardType&gt;</code> 是一个不接收参数、调用后返回 AddGoldRewardType 的方法形状。尖括号是在给各自的模板填入具体类型。</div>
+  </div>
+
+  <div class="box term">
+    <h3>练习二：判断到底是谁负责什么</h3>
+    <p>请判断下面三句话中，括号里的东西是否正确：</p>
+    <pre>1. 反射查找 HotfixEntry.Run，主要依靠（Hotfix DLL 的元数据）。
+2. 让 Hotfix 能引用 HotfixGameplayBridge，主要依靠（AOT 元数据 DLL）。
+3. 让 IL2CPP 具备执行 Hotfix IL 的能力，主要依靠（HybridCLR 运行时）。</pre>
+    <button type="button" onclick="document.getElementById('answer2').classList.toggle('show')">显示参考答案</button>
+    <div id="answer2" class="answer">参考答案：1 正确；2 错误，主要依靠 Hotfix.asmdef 对 Contracts 的程序集引用，以及运行时已经存在的 Contracts 程序集；3 正确。AOT 元数据 DLL 只是在某些 AOT 泛型场景下补充运行时理解所需的信息。</div>
+  </div>
+
+  <div class="box term">
+    <h3>练习三：追踪当前项目的一次调用</h3>
+    <p>假设运行的是 <code>HotUpdateTest</code>，请按发生顺序排列：</p>
+    <pre>A. HotfixGameplayBridge.RegisterAddGoldRewardProvider(...)
+B. AddressablesUpdater.LoadDllBytesAsync("HotfixDll")
+C. Assembly.Load(hotfixDllBytes)
+D. HotfixAssembly.GetType("Hotfix.HotfixEntry")
+E. entryMethod.Invoke(null, null)</pre>
+    <p>再回答：哪一步读取“Hotfix 里有哪些类和方法”的信息？哪一步真正让 <code>Run</code> 的方法体开始执行？</p>
+    <button type="button" onclick="document.getElementById('answer3').classList.toggle('show')">显示参考答案</button>
+    <div id="answer3" class="answer">顺序是 B → C → D → E → A。C 把 DLL 的元数据和 IL 加载成程序集；D 使用元数据查找类型；E 才真正调用 Run，Run 执行后才会进行 A。注意：E 是反射调用入口，不代表项目所有 Hotfix 方法都必须通过反射调用。</div>
+  </div>
+
+  <h2>十一、资料</h2>
+  <p>本课关于泛型的基础定义参考 <a href="https://learn.microsoft.com/zh-cn/dotnet/csharp/fundamentals/types/generics">Microsoft C# 泛型类型</a>；关于 HybridCLR 运行时和 AOT 泛型元数据的细节，参考 <a href="https://hybridclr.doc.code-philosophy.com/">HybridCLR 官方文档</a>。</p>
+
+  <p><a href="./RESOURCES.md">本课资源清单</a> · <a href="./HotUpdateLesson05-传值还是传方法.html">上一课：传值还是传方法</a> · <a href="./HotUpdateLesson03-从DLL到运行时.html">回看：从 DLL 到运行时</a></p>
+</main>
+</body>
+</html>

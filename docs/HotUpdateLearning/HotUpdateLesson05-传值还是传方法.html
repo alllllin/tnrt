@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>热更新第 5 课：传值还是传方法</title>
+  <style>
+    :root { --bg:#f6f7f9; --paper:#fff; --ink:#202733; --muted:#5b6675; --line:#dce1e8; --blue:#175cd3; --green:#067647; --orange:#b54708; }
+    * { box-sizing:border-box; }
+    body { margin:0; background:var(--bg); color:var(--ink); font:17px/1.8 system-ui,-apple-system,"Segoe UI","Microsoft YaHei",sans-serif; }
+    main { max-width:900px; margin:0 auto; padding:32px 20px 70px; }
+    h1 { font-size:clamp(29px,5vw,44px); line-height:1.2; margin:8px 0 12px; }
+    h2 { margin:42px 0 12px; font-size:27px; line-height:1.3; }
+    h3 { margin:0 0 6px; font-size:20px; }
+    p { max-width:76ch; }
+    .eyebrow { color:var(--blue); font-weight:700; }
+    .lead { color:var(--muted); font-size:20px; }
+    .box { background:var(--paper); border:1px solid var(--line); border-radius:8px; padding:20px; margin:14px 0; }
+    .idea { border-left:5px solid var(--blue); }
+    .project { border-left:5px solid var(--green); }
+    .warning { border-left:5px solid var(--orange); }
+    code { background:#eef1f4; border-radius:4px; padding:2px 5px; font-size:.9em; }
+    pre { background:#202733; color:#f7f9fb; border-radius:8px; padding:16px; overflow:auto; line-height:1.55; }
+    table { width:100%; border-collapse:collapse; background:var(--paper); }
+    th,td { border:1px solid var(--line); padding:10px; text-align:left; vertical-align:top; }
+    th { background:#edf4ff; }
+    .two { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+    a { color:var(--blue); }
+    @media (max-width:650px) { .two { grid-template-columns:1fr; } table { font-size:15px; } }
+  </style>
+</head>
+<body>
+<main>
+  <div class="eyebrow">Tnaruto 热更新学习 · 第 5 课</div>
+  <h1>这行代码传进去的是 B，还是一个“返回 B 的方法”？</h1>
+  <p class="lead">上一课的关键练习就是这个区别。答案是：传进去的不是 B 这个结果，而是一个以后可以被调用、调用后才返回 B 的方法。</p>
+
+  <h2>一、先看“传入一个值”</h2>
+  <pre>void SaveNumber(int number)
+{
+    Console.WriteLine(number);
+}
+
+SaveNumber(10);</pre>
+  <p>执行 <code>SaveNumber(10)</code> 时，数字 10 立刻传进了方法。<code>number</code> 里面保存的是结果本身：10。</p>
+  <div class="two">
+    <div class="box"><h3>传入值</h3><p>现在就把结果交过去。</p><pre>SaveNumber(10);</pre></div>
+    <div class="box"><h3>接收方拿到</h3><p>拿到的是一个数字。</p><pre>number == 10</pre></div>
+  </div>
+
+  <h2>二、再看“传入一个方法”</h2>
+  <pre>void SaveFunction(Func&lt;int&gt; function)
+{
+    // 这里先保存 function，不马上调用
+}
+
+SaveFunction(() =&gt; 10);</pre>
+  <p>这里传进去的不是数字 10，而是一段“以后可以返回 10 的做法”。接收方拿到的不是数字，而是一个可以调用的函数。</p>
+  <pre>Func&lt;int&gt; function = () =&gt; 10;
+
+// 现在还没有得到 10，只是保存了一个方法
+int result = function();
+
+// 调用 function 后，result 才等于 10</pre>
+  <div class="box idea"><strong>记忆方法：</strong><code>10</code> 是答案；<code>() =&gt; 10</code> 是“得到答案的方法”。</div>
+
+  <h2>三、Func&lt;T&gt; 到底是什么</h2>
+  <p><code>Func&lt;T&gt;</code> 是 C# 用来表示“方法形状”的一种类型。尖括号里的 <code>T</code> 表示这个方法最后返回什么。</p>
+  <table>
+    <tr><th>写法</th><th>人话</th></tr>
+    <tr><td><code>Func&lt;int&gt;</code></td><td>一个不接收参数、返回 int 的方法。</td></tr>
+    <tr><td><code>Func&lt;string&gt;</code></td><td>一个不接收参数、返回 string 的方法。</td></tr>
+    <tr><td><code>Func&lt;AddGoldRewardType&gt;</code></td><td>一个不接收参数、返回 AddGoldRewardType 的方法。</td></tr>
+  </table>
+  <p>当前项目中的这一段：</p>
+  <pre>private static Func&lt;AddGoldRewardType&gt; _rewardTypeProvider;</pre>
+  <p>可以翻译成：</p>
+  <div class="box project">桥内部有一个私有位置，专门保存“以后可以返回奖励档位的方法”。</div>
+
+  <h2>四、重新读 Register 方法</h2>
+  <pre>public static void RegisterAddGoldRewardProvider(
+    Func&lt;AddGoldRewardType&gt; provider)
+{
+    _rewardTypeProvider = provider;
+}</pre>
+  <p>逐句翻译：</p>
+  <ol>
+    <li>定义一个公开方法，名字叫“登记加金币奖励提供方法”。</li>
+    <li>这个方法接收一个参数，参数类型是 <code>Func&lt;AddGoldRewardType&gt;</code>。</li>
+    <li>所以参数 <code>provider</code> 不是 A 或 B，而是一个“调用后能得到 A 或 B 的方法”。</li>
+    <li>把这个方法保存到桥内部的 <code>_rewardTypeProvider</code> 中。</li>
+  </ol>
+  <p>如果它真的要接收一个已经确定的 B，签名会写成：</p>
+  <pre>RegisterAddGoldRewardType(AddGoldRewardType rewardType)</pre>
+  <p>但当前代码没有这样写。当前代码故意接收的是一个方法。</p>
+
+  <h2>五、重新读 Hotfix 那一行</h2>
+  <pre>HotfixGameplayBridge.RegisterAddGoldRewardProvider(
+    () =&gt; AddGoldRewardType.DevelopmentB);</pre>
+  <p><code>() =&gt; AddGoldRewardType.DevelopmentB</code> 的含义是：</p>
+  <pre>定义一个不接收任何输入的方法；
+这个方法以后被调用时，返回 DevelopmentB。</pre>
+  <p>所以整行代码的准确翻译是：</p>
+  <div class="box project"><strong>Hotfix 把“一个返回 DevelopmentB 的方法”交给 HotfixGameplayBridge，让桥保存起来。</strong></div>
+  <p>这行代码执行完时，桥已经保存了这个方法，但重点是：方法的结果是在以后调用它时取出来的。</p>
+
+  <h2>六、Invoke 为什么会出现</h2>
+  <pre>public static AddGoldRewardType GetAddGoldRewardType()
+{
+    return _rewardTypeProvider?.Invoke()
+        ?? AddGoldRewardType.DevelopmentA;
+}</pre>
+  <p><code>Invoke()</code> 可以理解成“调用刚才保存的那个方法”。这段代码的人话是：</p>
+  <pre>如果桥里已经保存了一个方法：
+    调用它，得到 A 或 B，并返回结果
+否则：
+    返回默认的 DevelopmentA</pre>
+  <p><code>?.</code> 表示“如果左边不是空的才继续调用”。<code>??</code> 表示“如果左边没有结果，就使用右边的默认值”。现在不用记语法名称，只记它们在这里的用途。</p>
+
+  <h2>七、项目中的真实时间顺序</h2>
+  <pre>游戏启动
+    ↓
+HotfixEntry.Run()
+    ↓
+桥保存“返回 DevelopmentB 的方法”
+    ↓
+玩家点击加金币
+    ↓
+PlayerAssetController 调用 GetAddGoldRewardType()
+    ↓
+桥 Invoke 保存的方法
+    ↓
+得到 DevelopmentB
+    ↓
+把 DevelopmentB 放进发给服务器的请求</pre>
+  <p>相关位置是：</p>
+  <ul>
+    <li><code>Assets/Hotfix/HotfixEntry.cs</code>：登记方法。</li>
+    <li><code>Assets/Scripts/Infrastructure/HotUpdate/Contracts/HotfixGameplayContracts.cs</code>：保存和调用方法。</li>
+    <li><code>Assets/Scripts/Applications/PlayerAsset/PlayerAssetController.cs</code>：业务需要时获取结果。</li>
+  </ul>
+
+  <h2>八、为什么不直接传 B？</h2>
+  <p>当前这个例子中，Lambda 每次都返回固定的 B，所以直接传值确实更简单。项目选择传方法，是为了给“可替换的玩法规则”留下位置：</p>
+  <pre>当前版本：调用方法 → B
+未来版本：调用方法 → 根据配置、活动或其他条件计算 A/B</pre>
+  <p>主程序只负责调用，不需要知道规则如何变化。这就是 Provider（提供者）这个名字的含义：它不是结果，而是提供结果的东西。</p>
+
+  <h2>九、这一课的唯一练习</h2>
+  <div class="box idea">
+    <p>请用自己的话解释：</p>
+    <pre>() =&gt; AddGoldRewardType.DevelopmentB</pre>
+    <p>答案必须包含两个部分：</p>
+    <ol>
+      <li>它现在是不是已经把 B 这个结果传进去？</li>
+      <li>什么时候才会得到 B？</li>
+    </ol>
+  </div>
+  <p><a href="./RESOURCES.md">本课程资料清单</a> · <a href="./HotUpdateLesson04-读懂HotfixGameplayBridge.html">上一课：读懂 Bridge</a></p>
+</main>
+</body>
+</html>

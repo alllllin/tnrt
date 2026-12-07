@@ -1,0 +1,6 @@
+D:\game explore\Tnaruto\build-check\phase1\Hotfix.dll
+D:\game explore\Tnaruto\build-check\phase1\Hotfix.pdb
+D:\game explore\Tnaruto\build-check\obj\phase1\Hotfix.csproj.AssemblyReference.cache
+D:\game explore\Tnaruto\build-check\obj\phase1\Hotfix.csproj.CoreCompileInputs.cache
+D:\game explore\Tnaruto\build-check\obj\phase1\Hotfix.dll
+D:\game explore\Tnaruto\build-check\obj\phase1\Hotfix.pdb

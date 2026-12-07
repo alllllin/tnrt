@@ -1,0 +1,20 @@
+[
+  {
+    "Id": 1001,
+    "ItemName": "测试道具A",
+    "ItemValue": 10,
+    "Weight": 0.5
+  },
+  {
+    "Id": 1002,
+    "ItemName": "测试道具B",
+    "ItemValue": 20,
+    "Weight": 1.5
+  },
+  {
+    "Id": 1003,
+    "ItemName": "测试道具C",
+    "ItemValue": 30,
+    "Weight": 2.0
+  }
+]

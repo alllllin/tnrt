@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>第四课：逐行实现服务器网络宝箱</title>
+  <style>
+    body{max-width:980px;margin:36px auto;padding:0 20px;background:#10151e;color:#e7edf6;font:17px/1.7 system-ui,sans-serif}
+    h1,h2,h3{color:#8bd5ff}.card{background:#192230;border:1px solid #2c4057;border-radius:12px;padding:20px;margin:18px 0}
+    .fusion{border-left:4px solid #62d9a5}.project{border-left:4px solid #f7c948}.warn{border-left:4px solid #ff8a65}
+    .code{background:#0b1119;border:1px solid #2b3b4c;border-radius:8px;padding:16px;overflow:auto;white-space:pre;color:#c5e1ff;font:14px/1.7 ui-monospace,monospace}
+    .line{color:#8092a5}.answer{display:none;color:#b9f5ca}.small{color:#aab8c8;font-size:.92em}
+    table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid #32465d;padding:9px;text-align:left;vertical-align:top}
+    code{color:#d5eaff}button{padding:8px 12px;cursor:pointer}
+  </style>
+</head>
+<body>
+  <h1>第四课：逐行实现服务器网络宝箱</h1>
+  <p>本课只实现一个功能：服务器生成一个宝箱；所有客户端看见同一个宝箱；客户端请求打开；服务器验证并把打开结果写入网络状态。</p>
+  <p>你不需要先记住所有 API。阅读每一段代码时，先理解“这个对象是谁创建的、这行代码在哪一端执行、它改变的是请求还是最终状态”。</p>
+
+  <div class="card fusion">
+    <h2>一、先画出对象关系</h2>
+    <div class="code">Unity Project
+  └─ Chest.prefab
+       ├─ NetworkObject       // Fusion 网络身份和容器
+       └─ NetworkChest        // 我们写的 NetworkBehaviour
+
+运行时
+  Server NetworkRunner
+    └─ Runner.Spawn(Chest.prefab)
+         └─ 服务器创建 NetworkObject 实例
+         └─ Fusion 通知客户端创建对应的代理对象
+
+客户端按钮
+  └─ chest.RPC_RequestOpen()
+       └─ 请求发送到 State Authority（服务器）
+            └─ 服务器判断并执行 IsOpened = true
+                 └─ [Networked] 状态复制到客户端
+                      └─ 客户端显示宝箱已打开</div>
+    <p><b>Prefab</b> 是项目里的模板，<b>Spawn 出来的对象</b> 才是运行时网络对象。服务器用模板生成实例；客户端通常不会自己调用 Unity 的 <code>Instantiate</code>，而是由 Fusion 根据网络生成事件建立对应对象。</p>
+  </div>
+
+  <div class="card project">
+    <h2>二、准备 Prefab：Unity 编辑器里的工作</h2>
+    <p>创建一个 GameObject，命名为 <code>Chest</code>，然后添加：</p>
+    <table>
+      <tr><th>组件</th><th>作用</th></tr>
+      <tr><td><code>NetworkObject</code></td><td>让 Fusion 能给对象分配网络身份，并同步对象的生成、存在和销毁。</td></tr>
+      <tr><td><code>NetworkChest</code></td><td>我们编写的状态和 RPC。它继承 <code>NetworkBehaviour</code>，所以必须挂在同一个带 <code>NetworkObject</code> 的对象上。</td></tr>
+      <tr><td>MeshRenderer 等普通组件</td><td>本地显示。它们不会因为普通 Unity 组件存在就自动同步。</td></tr>
+    </table>
+    <p>然后把它变成 Prefab，并确保 Fusion 能找到它。本项目当前的状态 Prefab 放在 <code>Resources/BattleFusionStateObject.prefab</code>，服务器用 <code>Resources.Load</code> 加载；宝箱可以使用同样的方式。</p>
+    <div class="code">NetworkObject chestPrefab =
+    Resources.Load&lt;NetworkObject&gt;("Chest");</div>
+    <p>这里的字符串不是文件系统绝对路径，也不包含 <code>Resources/</code> 和扩展名。Unity 会从 Resources 目录下寻找名为 <code>Chest</code> 的资源。</p>
+  </div>
+
+  <div class="card fusion">
+    <h2>三、先写宝箱脚本：状态和 RPC</h2>
+    <div class="code">using Fusion;
+using UnityEngine;
+
+public sealed class NetworkChest : NetworkBehaviour
+{
+    [Networked]
+    public NetworkBool IsOpened { get; set; }
+
+    [Rpc(
+        RpcSources.All,
+        RpcTargets.StateAuthority,
+        Channel = RpcChannel.Reliable)]
+    public void RPC_RequestOpen(RpcInfo info = default)
+    {
+        if (!HasStateAuthority)
+        {
+            return;
+        }
+
+        if (IsOpened)
+        {
+            return;
+        }
+
+        if (info.Source == PlayerRef.None)
+        {
+            return;
+        }
+
+        Debug.Log($"Player {info.Source} requested chest open.");
+        IsOpened = true;
+    }
+}</div>
+    <h3>逐段解释</h3>
+    <p><code>using Fusion;</code> 让脚本可以使用 <code>NetworkBehaviour</code>、<code>NetworkBool</code>、<code>Rpc</code>、<code>RpcInfo</code> 和权限枚举。<code>using UnityEngine;</code> 只用于 Unity 的 <code>Debug.Log</code> 等 API。</p>
+    <p><code>public sealed class NetworkChest : NetworkBehaviour</code> 定义了一个普通的项目类，但继承了 Fusion 的网络行为基类。<code>sealed</code> 只是 C# 语法，表示不希望其他类继续继承它；它不是 Fusion 要求的。</p>
+    <p><code>[Networked]</code> 是 Fusion 的属性标记。它告诉 Fusion Weaver：<code>IsOpened</code> 不要当成普通本地字段，而要放入这个 NetworkObject 的网络状态。服务器写入后，客户端副本可以读取。</p>
+    <p><code>NetworkBool</code> 是 Fusion 为网络状态准备的布尔类型，并且可以和 C# 的 <code>bool</code> 隐式转换。这里写 <code>IsOpened = true</code> 是赋值给网络字段，不是只改服务器内存里的普通变量。</p>
+    <p><code>RPC_RequestOpen</code> 的命名以 <code>RPC_</code> 开头，这是 Fusion 识别 RPC 方法的约定。调用它时，调用方是在“发送请求”；方法体最终会在目标端执行，不要把它理解成普通本地函数。</p>
+    <p><code>RpcSources.All</code> 表示允许满足 Fusion 网络身份条件的来源发起这个 RPC；<code>RpcTargets.StateAuthority</code> 表示方法最终只在 State Authority 上执行。这个宝箱是服务器生成的，未必绑定某个玩家的 Input Authority，所以这里不能机械地写 <code>RpcSources.InputAuthority</code>。</p>
+    <p><code>Channel = RpcChannel.Reliable</code> 要求可靠通道。打开宝箱是一次性请求，丢失后不能简单依靠下一帧补发，所以可靠通道更合适。可靠不代表“请求一定合法”，服务器仍然必须验证。</p>
+    <p><code>RpcInfo info = default</code> 是可选的 RPC 元信息参数。Fusion 会在收到 RPC 时填入它，<code>info.Source</code> 是发送方的 <code>PlayerRef</code>。服务器可以用它判断是谁发来的请求。</p>
+    <p>第一个 <code>HasStateAuthority</code> 检查是权限边界。即使 RPC 因为配置问题在其他端被调用，也不能让非权威端修改最终状态。</p>
+    <p>第二个检查防止已经打开的宝箱重复处理。真实项目还应检查距离、是否有钥匙、玩家是否活着、请求是否处于允许阶段等。</p>
+    <p><code>info.Source == PlayerRef.None</code> 排除没有有效玩家来源的请求。生产代码还要考虑 Host 模式的本地调用语义；当前项目是 Dedicated Server 模式，重点是理解服务器校验入口。</p>
+    <p>最后一行 <code>IsOpened = true</code> 才是改变最终事实的动作。RPC 只是把请求送到服务器，<code>[Networked] IsOpened</code> 才是之后所有客户端都能读取的持久状态。</p>
+  </div>
+
+  <div class="card fusion">
+    <h2>四、服务器启动 Runner：每个参数到底是什么</h2>
+    <div class="code">GameObject runnerObject =
+    new GameObject("ChestServerRunner");
+
+NetworkRunner runner =
+    runnerObject.AddComponent&lt;NetworkRunner&gt;();
+
+runner.ProvideInput = false;
+
+NetworkSceneManagerDefault sceneManager =
+    runnerObject.AddComponent&lt;NetworkSceneManagerDefault&gt;();
+
+NetworkObjectProviderDefault objectProvider =
+    runnerObject.AddComponent&lt;NetworkObjectProviderDefault&gt;();
+
+StartGameResult result =
+    await runner.StartGame(new StartGameArgs
+    {
+        GameMode = GameMode.Server,
+        SessionName = "chest-room",
+        PlayerCount = 2,
+        IsOpen = true,
+        IsVisible = false,
+        SceneManager = sceneManager,
+        ObjectProvider = objectProvider
+    });
+
+if (!result.Ok)
+{
+    Debug.LogError(
+        $"Start failed: {result.ShutdownReason}");
+    return;
+}</div>
+    <p><code>new GameObject</code> 创建的是 Unity 本地对象，它还不是网络对象。接下来把 <code>NetworkRunner</code> 组件挂上去，Runner 才能作为 Fusion 的本地运行时。</p>
+    <p><code>runner.ProvideInput = false</code> 表示这一端不向 Fusion 提供玩家输入。Dedicated Server 不采集键盘，因此是 <code>false</code>；客户端需要提交输入时才会设置为 <code>true</code>。</p>
+    <p><code>NetworkSceneManagerDefault</code> 负责 Fusion 场景加载流程；<code>NetworkObjectProviderDefault</code> 负责网络对象的实例提供。它们是 Unity/Fusion 集成所需的辅助组件，不是宝箱业务代码。</p>
+    <p><code>StartGameArgs</code> 是传给 <code>StartGame</code> 的配置对象。它不是 Session 本身，而是告诉 Runner“以什么方式启动这个 Session”。</p>
+    <table>
+      <tr><th>字段</th><th>本例的值</th><th>含义</th></tr>
+      <tr><td><code>GameMode</code></td><td><code>GameMode.Server</code></td><td>本地 Runner 作为无本地玩家的专用服务器运行。</td></tr>
+      <tr><td><code>SessionName</code></td><td><code>"chest-room"</code></td><td>要创建或加入的网络会话名字；同名客户端才能尝试进入同一房间。</td></tr>
+      <tr><td><code>PlayerCount</code></td><td><code>2</code></td><td>这个会话允许的玩家数量上限，具体还受项目配置和模式影响。</td></tr>
+      <tr><td><code>IsOpen</code></td><td><code>true</code></td><td>会话是否接受新的玩家加入。</td></tr>
+      <tr><td><code>IsVisible</code></td><td><code>false</code></td><td>是否在会话列表中公开可见；隐藏不等于无法通过名字加入。</td></tr>
+      <tr><td><code>SceneManager</code></td><td>场景管理组件</td><td>让 Runner 知道如何加载和管理网络场景。</td></tr>
+      <tr><td><code>ObjectProvider</code></td><td>对象提供组件</td><td>让 Runner 知道如何创建和回收网络对象实例。</td></tr>
+    </table>
+    <p><code>StartGame</code> 返回一个异步结果，所以必须等待它。只有 <code>result.Ok</code> 为真，后面的 Spawn 才有可靠的网络运行环境。失败时读 <code>ShutdownReason</code>，它是诊断启动失败原因的枚举。</p>
+  </div>
+
+  <div class="card fusion">
+    <h2>五、服务器 Spawn 宝箱：三个参数的含义</h2>
+    <div class="code">NetworkObject chestPrefab =
+    Resources.Load&lt;NetworkObject&gt;("Chest");
+
+if (chestPrefab == null)
+{
+    Debug.LogError("Chest prefab was not found.");
+    return;
+}
+
+NetworkObject chestObject =
+    runner.Spawn(
+        chestPrefab,
+        new Vector3(0f, 0f, 3f),
+        Quaternion.identity);
+
+NetworkChest chest =
+    chestObject.GetComponent&lt;NetworkChest&gt;();</div>
+    <p><code>Resources.Load&lt;NetworkObject&gt;</code> 的泛型参数表示“我希望加载结果直接按 NetworkObject 类型返回”。得到的是 Prefab 模板，不是已经生成的场景实例。</p>
+    <p><code>runner.Spawn</code> 由 Runner 执行网络生成。第一个参数是带 <code>NetworkObject</code> 的 Prefab；第二个参数是本次本地生成时的初始位置；第三个参数是本次本地生成时的初始旋转。</p>
+    <p>这个重载没有传第四个 <code>PlayerRef inputAuthority</code> 参数，所以宝箱没有绑定到某一个玩家的 Input Authority。它的状态权威仍由运行模式决定：在 Server 模式下是服务器。</p>
+    <p>Spawn 成功返回的是根组件 <code>NetworkObject</code>，不是 <code>NetworkChest</code>。<code>GetComponent&lt;NetworkChest&gt;</code> 是普通 Unity 组件查找，用来从同一个 GameObject 上拿到我们写的业务脚本。</p>
+    <p class="warn">不要把 <code>runner.Spawn</code> 写在客户端按钮里。这个例子要求“服务器生成宝箱”，所以生成动作由服务器执行；客户端只会收到对应的网络对象。</p>
+  </div>
+
+  <div class="card project">
+    <h2>六、客户端请求打开：RPC 与 Network Input 的选择</h2>
+    <p>这里应使用的名字是 <b>RPC（Remote Procedure Call，远程过程调用）</b>。另一个名字是 <b>Network Input（网络输入）</b>，不是“客户端权威输入”。</p>
+    <table>
+      <tr><th>需求</th><th>合适的通道</th><th>理由</th></tr>
+      <tr><td>每个 tick 的移动方向、持续按键、瞄准方向</td><td>Network Input</td><td>它表达玩家在某个模拟 tick 的意图，服务器会按 tick 消费。</td></tr>
+      <tr><td>点击一次打开宝箱、Ready、结果确认</td><td>RPC</td><td>它是一次离散请求，接收端需要处理一次并校验。</td></tr>
+    </table>
+    <p>两者都不让客户端直接拥有最终状态权。Input Authority 只说明“谁可以为对象提供输入”；State Authority 才决定最终网络状态。宝箱由服务器生成且没有玩家输入权时，使用 <code>RpcSources.InputAuthority</code> 可能导致客户端根本没有资格发送这个 RPC，因此示例用了 <code>RpcSources.All</code>，然后在服务器方法体内做业务验证。</p>
+  </div>
+
+  <div class="card warn">
+    <h2>七、当前示例还缺什么</h2>
+    <p>为了聚焦 Fusion API，本课没有实现真实的交互距离、玩家身份绑定和宝箱外观切换。真实代码至少要补：</p>
+    <ul>
+      <li>服务器根据 <code>info.Source</code> 找到对应玩家对象。</li>
+      <li>服务器验证玩家距离宝箱足够近，并验证宝箱当前阶段允许打开。</li>
+      <li>客户端观察 <code>IsOpened</code> 的变化，更新 Mesh、动画或 UI。</li>
+      <li>服务器退出时正确 Shutdown Runner 并清理 GameObject。</li>
+    </ul>
+    <p>这些是下一层业务完整性，不影响本课要掌握的 Fusion 基本链路：Prefab → Spawn → NetworkBehaviour → RPC → State Authority 写入 → Networked State 复制。</p>
+  </div>
+
+  <div class="card">
+    <h2>练习：不用看答案先写流程</h2>
+    <p>请用自己的话回答：</p>
+    <ol>
+      <li>为什么服务器调用 <code>Spawn</code> 后，客户端不应该再自行 <code>Instantiate</code> 一个宝箱？</li>
+      <li><code>RPC_RequestOpen</code> 和 <code>IsOpened</code> 分别表示“请求”还是“事实”？</li>
+      <li>为什么本例使用 <code>RpcSources.All</code>，却仍然不会因此信任客户端？</li>
+      <li>如果把 <code>IsOpened = true</code> 写在客户端按钮代码里，会发生什么设计问题？</li>
+      <li>什么时候会选择 Network Input，而不是 RPC？</li>
+    </ol>
+    <button onclick="document.getElementById('a').style.display='block'">显示参考答案</button>
+    <p id="a" class="answer">① Spawn 负责建立 Fusion 的网络身份和跨端生命周期，普通 Instantiate 只创建本地对象；② RPC 是请求，IsOpened 是服务器确认后的事实；③ All 只决定谁可以发起方法调用，服务器仍检查 State Authority、发送者和业务条件；④ 客户端不能决定最终状态，且该写入不会成为合法的服务器权威结果；⑤ 当数据是按 tick 表达的持续玩家意图时选择 Network Input。</p>
+  </div>
+
+  <p class="small">本课依据项目本地 Photon Fusion 1.1.0 的 <code>Fusion.Runtime.xml</code>、<code>BattleFusionRoomHost.cs</code>、<code>BattleFusionStateObject.cs</code>，以及官方 <a href="https://doc.photonengine.com/fusion/v1">Fusion 1 Manual</a>、<a href="https://doc.photonengine.com/fusion/v1/manual/rpc">RPC 文档</a>。</p>
+</body>
+</html>

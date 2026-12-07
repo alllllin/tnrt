@@ -1,0 +1,503 @@
+[
+  {
+    "Id": 2000001,
+    "Rarity": "A",
+    "ItemType": 1,
+    "ItemName": "宇智波佐助（兄弟之战）",
+    "Description": "用于合成宇智波佐助（兄弟之战）",
+    "IconAddress": "UI/Items/Characters/A1zuozhu",
+    "DisplayOrder": 100,
+    "Enabled": true
+  },
+  {
+    "Id": 2000002,
+    "Rarity": "A",
+    "ItemType": 1,
+    "ItemName": "宇智波泉奈",
+    "Description": "用于合成宇智波泉奈",
+    "IconAddress": "UI/Items/Characters/Aquannai",
+    "DisplayOrder": 101,
+    "Enabled": true
+  },
+  {
+    "Id": 2000003,
+    "Rarity": "B",
+    "ItemType": 1,
+    "ItemName": "井野",
+    "Description": "网络延迟不阴我吃",
+    "IconAddress": "UI/Items/Characters/bino",
+    "DisplayOrder": 102,
+    "Enabled": true
+  },
+  {
+    "Id": 2000004,
+    "Rarity": "B",
+    "ItemType": 1,
+    "ItemName": "君麻吕",
+    "Description": "用于合成君麻吕",
+    "IconAddress": "UI/Items/Characters/bkimimaro",
+    "DisplayOrder": 103,
+    "Enabled": true
+  },
+  {
+    "Id": 2000005,
+    "Rarity": "B",
+    "ItemType": 1,
+    "ItemName": "李洛克",
+    "Description": "用于合成李洛克",
+    "IconAddress": "UI/Items/Characters/bluokeli",
+    "DisplayOrder": 104,
+    "Enabled": true
+  },
+  {
+    "Id": 2000006,
+    "Rarity": "B",
+    "ItemType": 1,
+    "ItemName": "日向宁次",
+    "Description": "用于合成日向宁次",
+    "IconAddress": "UI/Items/Characters/bningci",
+    "DisplayOrder": 105,
+    "Enabled": true
+  },
+  {
+    "Id": 2000007,
+    "Rarity": "B",
+    "ItemType": 1,
+    "ItemName": "日向雏田",
+    "Description": "用于合成日向雏田",
+    "IconAddress": "UI/Items/Characters/brenchutian",
+    "DisplayOrder": 106,
+    "Enabled": true
+  },
+  {
+    "Id": 2000008,
+    "Rarity": "B",
+    "ItemType": 1,
+    "ItemName": "漩涡鸣人",
+    "Description": "用于合成漩涡鸣人",
+    "IconAddress": "UI/Items/Characters/brenmingren",
+    "DisplayOrder": 107,
+    "Enabled": true
+  },
+  {
+    "Id": 2000009,
+    "Rarity": "B",
+    "ItemType": 1,
+    "ItemName": "春野樱",
+    "Description": "用于合成春野樱",
+    "IconAddress": "UI/Items/Characters/bsakura",
+    "DisplayOrder": 108,
+    "Enabled": true
+  },
+  {
+    "Id": 2000010,
+    "Rarity": "B",
+    "ItemType": 1,
+    "ItemName": "李洛克（体育健将）",
+    "Description": "你跑不过我你信吗？",
+    "IconAddress": "UI/Items/Characters/Btiyujianjiangli",
+    "DisplayOrder": 109,
+    "Enabled": true
+  },
+  {
+    "Id": 2000011,
+    "Rarity": "B",
+    "ItemType": 1,
+    "ItemName": "志乃",
+    "Description": "用于合成志乃",
+    "IconAddress": "UI/Items/Characters/bzhinai",
+    "DisplayOrder": 110,
+    "Enabled": true
+  },
+  {
+    "Id": 2000012,
+    "Rarity": "B",
+    "ItemType": 1,
+    "ItemName": "佐井",
+    "Description": "用于合成佐井",
+    "IconAddress": "UI/Items/Characters/bzuojin",
+    "DisplayOrder": 111,
+    "Enabled": true
+  },
+  {
+    "Id": 2000013,
+    "Rarity": "C",
+    "ItemType": 1,
+    "ItemName": "不知火玄间",
+    "Description": "用于合成不知火玄间",
+    "IconAddress": "UI/Items/Characters/cbuzhihuoxuanjian (1)",
+    "DisplayOrder": 112,
+    "Enabled": true
+  },
+  {
+    "Id": 2000014,
+    "Rarity": "C",
+    "ItemType": 1,
+    "ItemName": "日向雏田",
+    "Description": "用于合成日向雏田",
+    "IconAddress": "UI/Items/Characters/cchutian",
+    "DisplayOrder": 113,
+    "Enabled": true
+  },
+  {
+    "Id": 2000015,
+    "Rarity": "C",
+    "ItemType": 1,
+    "ItemName": "次郎坊",
+    "Description": "用于合成次郎坊",
+    "IconAddress": "UI/Items/Characters/ccilangfang",
+    "DisplayOrder": 114,
+    "Enabled": true
+  },
+  {
+    "Id": 2000016,
+    "Rarity": "C",
+    "ItemType": 1,
+    "ItemName": "秋道丁次",
+    "Description": "用于合成秋道丁次",
+    "IconAddress": "UI/Items/Characters/cdingci",
+    "DisplayOrder": 115,
+    "Enabled": true
+  },
+  {
+    "Id": 2000017,
+    "Rarity": "C",
+    "ItemType": 1,
+    "ItemName": "多由也",
+    "Description": "用于合成多由也",
+    "IconAddress": "UI/Items/Characters/cduoyouye",
+    "DisplayOrder": 116,
+    "Enabled": true
+  },
+  {
+    "Id": 2000018,
+    "Rarity": "C",
+    "ItemType": 1,
+    "ItemName": "刚子铁",
+    "Description": "用于合成刚子铁",
+    "IconAddress": "UI/Items/Characters/cgangzitie",
+    "DisplayOrder": 117,
+    "Enabled": true
+  },
+  {
+    "Id": 2000019,
+    "Rarity": "C",
+    "ItemType": 1,
+    "ItemName": "鬼童丸",
+    "Description": "鬼童丸太多了",
+    "IconAddress": "UI/Items/Characters/cguitongwan",
+    "DisplayOrder": 118,
+    "Enabled": true
+  },
+  {
+    "Id": 2000020,
+    "Rarity": "C",
+    "ItemType": 1,
+    "ItemName": "日向花火",
+    "Description": "用于合成日向花火",
+    "IconAddress": "UI/Items/Characters/chuahuo",
+    "DisplayOrder": 119,
+    "Enabled": true
+  },
+  {
+    "Id": 2000021,
+    "Rarity": "C",
+    "ItemType": 1,
+    "ItemName": "井野（赛事）",
+    "Description": "别放我的技能求你了",
+    "IconAddress": "UI/Items/Characters/cjinyesashi",
+    "DisplayOrder": 120,
+    "Enabled": true
+  },
+  {
+    "Id": 2000022,
+    "Rarity": "C",
+    "ItemType": 1,
+    "ItemName": "静音",
+    "Description": "用于合成静音",
+    "IconAddress": "UI/Items/Characters/cjinyin",
+    "DisplayOrder": 121,
+    "Enabled": true
+  },
+  {
+    "Id": 2000023,
+    "Rarity": "C",
+    "ItemType": 1,
+    "ItemName": "勘九郎",
+    "Description": "用于合成勘九郎",
+    "IconAddress": "UI/Items/Characters/ckanjiulang",
+    "DisplayOrder": 122,
+    "Enabled": true
+  },
+  {
+    "Id": 2000024,
+    "Rarity": "C",
+    "ItemType": 1,
+    "ItemName": "漩涡鸣人",
+    "Description": "用于合成漩涡鸣人",
+    "IconAddress": "UI/Items/Characters/cnaruto",
+    "DisplayOrder": 123,
+    "Enabled": true
+  },
+  {
+    "Id": 2000025,
+    "Rarity": "C",
+    "ItemType": 1,
+    "ItemName": "漩涡鸣人（忍者学院）",
+    "Description": "泼粪鸣人不阴？",
+    "IconAddress": "UI/Items/Characters/cnarutoxueyuan",
+    "DisplayOrder": 124,
+    "Enabled": true
+  },
+  {
+    "Id": 2000026,
+    "Rarity": "C",
+    "ItemType": 1,
+    "ItemName": "春野樱",
+    "Description": "用于合成春野樱",
+    "IconAddress": "UI/Items/Characters/csakura",
+    "DisplayOrder": 125,
+    "Enabled": true
+  },
+  {
+    "Id": 2000027,
+    "Rarity": "C",
+    "ItemType": 1,
+    "ItemName": "春野樱（忍者学员）",
+    "Description": "用于合成春野樱（忍者学员）",
+    "IconAddress": "UI/Items/Characters/csakurarenzhexinxiu",
+    "DisplayOrder": 126,
+    "Enabled": true
+  },
+  {
+    "Id": 2000028,
+    "Rarity": "C",
+    "ItemType": 1,
+    "ItemName": "春野樱（赛事）",
+    "Description": "用于合成春野樱（赛事）",
+    "IconAddress": "UI/Items/Characters/csakurasaishi",
+    "DisplayOrder": 127,
+    "Enabled": true
+  },
+  {
+    "Id": 2000029,
+    "Rarity": "C",
+    "ItemType": 1,
+    "ItemName": "宇智波佐助",
+    "Description": "不要杀我",
+    "IconAddress": "UI/Items/Characters/csasik",
+    "DisplayOrder": 128,
+    "Enabled": true
+  },
+  {
+    "Id": 2000030,
+    "Rarity": "C",
+    "ItemType": 1,
+    "ItemName": "手鞠",
+    "Description": "用于合成手鞠",
+    "IconAddress": "UI/Items/Characters/cshouju",
+    "DisplayOrder": 129,
+    "Enabled": true
+  },
+  {
+    "Id": 2000031,
+    "Rarity": "C",
+    "ItemType": 1,
+    "ItemName": "天天",
+    "Description": "用于合成天天",
+    "IconAddress": "UI/Items/Characters/ctiantian",
+    "DisplayOrder": 130,
+    "Enabled": true
+  },
+  {
+    "Id": 2000032,
+    "Rarity": "C",
+    "ItemType": 1,
+    "ItemName": "牙",
+    "Description": "用于合成牙",
+    "IconAddress": "UI/Items/Characters/cya",
+    "DisplayOrder": 131,
+    "Enabled": true
+  },
+  {
+    "Id": 2000033,
+    "Rarity": "C",
+    "ItemType": 1,
+    "ItemName": "井野",
+    "Description": "用于合成井野",
+    "IconAddress": "UI/Items/Characters/cyino",
+    "DisplayOrder": 132,
+    "Enabled": true
+  },
+  {
+    "Id": 2000034,
+    "Rarity": "C",
+    "ItemType": 1,
+    "ItemName": "金·槌",
+    "Description": "用于合成金·槌",
+    "IconAddress": "UI/Items/Characters/cyinren",
+    "DisplayOrder": 133,
+    "Enabled": true
+  },
+  {
+    "Id": 2000035,
+    "Rarity": "C",
+    "ItemType": 1,
+    "ItemName": "志乃",
+    "Description": "用于合成志乃",
+    "IconAddress": "UI/Items/Characters/czhinai",
+    "DisplayOrder": 134,
+    "Enabled": true
+  },
+  {
+    "Id": 2000036,
+    "Rarity": "A",
+    "ItemType": 1,
+    "ItemName": "飞段",
+    "Description": "用于合成飞段",
+    "IconAddress": "UI/Items/Characters/feiduan",
+    "DisplayOrder": 135,
+    "Enabled": true
+  },
+  {
+    "Id": 2000037,
+    "Rarity": "S",
+    "ItemType": 1,
+    "ItemName": "纲手（传说中的三忍）",
+    "Description": "我了个",
+    "IconAddress": "UI/Items/Characters/saogang",
+    "DisplayOrder": 136,
+    "Enabled": true
+  },
+  {
+    "Id": 2000038,
+    "Rarity": "S",
+    "ItemType": 1,
+    "ItemName": "佩恩",
+    "Description": "用于合成佩恩",
+    "IconAddress": "UI/Items/Characters/Speien",
+    "DisplayOrder": 137,
+    "Enabled": true
+  },
+  {
+    "Id": 2000039,
+    "Rarity": "C",
+    "ItemType": 1,
+    "ItemName": "月光疾风",
+    "Description": "用于合成月光疾风",
+    "IconAddress": "UI/Items/Characters/yueguangjifeng",
+    "DisplayOrder": 138,
+    "Enabled": true
+  },
+  {
+  "Id": 3000001,
+  "Rarity": "C",
+  "ItemType": 2,
+  "ItemName": "回复药水",
+  "Description": "恢复少量体力。",
+  "IconAddress": "Assets/UI/Sprites/item_potion_hp.png",
+  "DisplayOrder": 200,
+  "Enabled": true
+  },
+  {
+  "Id": 3000002,
+  "Rarity": "C",
+  "ItemType": 2,
+  "ItemName": "能量饮料",
+  "Description": "短时间内提升 15 %移速",
+  "IconAddress": "Assets/UI/Sprites/item_drink.png",
+  "DisplayOrder": 200,
+  "Enabled": true
+  },
+  {
+  "Id": 3000003,
+  "Rarity": "B",
+  "ItemType": 2,
+  "ItemName": "强化卷轴",
+  "Description": "为角色提供 40 % 攻击力",
+  "IconAddress": "Assets/UI/Sprites/item_scroll.png",
+  "DisplayOrder": 200,
+  "Enabled": true
+  },
+  {
+  "Id": 3000004,
+  "Rarity": "A",
+  "ItemType": 2,
+  "ItemName": "便当",
+  "Description": "回复大量生命值。",
+  "IconAddress": "Assets/UI/Sprites/item_bento.png",
+  "DisplayOrder": 200,
+  "Enabled": true
+  },
+  {
+  "Id": 3000005,
+  "Rarity": "S",
+  "ItemType": 2,
+  "ItemName": "时光沙漏",
+  "Description": "补领没收到的奖励",
+  "IconAddress": "Assets/UI/Sprites/item_hourglass.png",
+  "DisplayOrder": 200,
+  "Enabled": true
+  },
+  {
+  "Id": 4000001,
+  "Rarity": "C",
+  "ItemType": 3,
+  "ItemName": "风羽",
+  "Description": "使用风遁的鸟身上的羽毛，灌注风属性查克拉，几乎没有重量",
+  "IconAddress": "Assets/UI/Sprites/item_feather.png",
+  "DisplayOrder": 200,
+  "Enabled": true
+  },
+  {
+  "Id": 4000002,
+  "Rarity": "C",
+  "ItemType": 3,
+  "ItemName": "雷纹石",
+  "Description": "雷属性查克拉在内部游走，靠近时头发会竖起",
+  "IconAddress": "Assets/UI/Sprites/item_ore_thunder.png",
+  "DisplayOrder": 200,
+  "Enabled": true
+  },
+  {
+  "Id": 4000003,
+  "Rarity": "C",
+  "ItemType": 3,
+  "ItemName": "深渊残片",
+  "Description": "上面刻着没人能懂的纹理",
+  "IconAddress": "Assets/UI/Sprites/item_shard.png",
+  "DisplayOrder": 200,
+  "Enabled": true
+  },
+  {
+  "Id": 4000004,
+  "Rarity": "B",
+  "ItemType": 3,
+  "ItemName": "寒晶",
+  "Description": "万年不融的冰晶",
+  "IconAddress": "Assets/UI/Sprites/item_ice_crystal.png",
+  "DisplayOrder": 200,
+  "Enabled": true
+  },
+  {
+  "Id": 4000005,
+  "Rarity": "A",
+  "ItemType": 3,
+  "ItemName": "仙谷结晶",
+  "Description": "角色突破所用结晶，由自然仙术查克拉凝聚而成",
+  "IconAddress": "Assets/UI/Sprites/item_crystal_dust.png",
+  "DisplayOrder": 200,
+  "Enabled": true
+  },
+  {
+  "Id": 4000006,
+  "Rarity": "S",
+  "ItemType": 3,
+  "ItemName": "焰核",
+  "Description": "传说中永不熄灭的火种，据说蕴含无穷的热量",
+  "IconAddress": "Assets/UI/Sprites/item_flame_core.png",
+  "DisplayOrder": 200,
+  "Enabled": true
+  }
+  
+]

@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "Tnaruto 网络对战数据流：约定与源码核对",
+    "locale": "zh-CN",
+    "output": "docs/architecture/tnaruto-network-battle.html",
+    "viewBox": [1800, 980],
+    "animation": "none",
+    "quality_profile": "showcase"
+  },
+  "stages": [
+    { "label": "匹配与客户端" },
+    { "label": "BattleServer 控制" },
+    { "label": "Fusion 加入与准备" },
+    { "label": "权威 Tick" },
+    { "label": "状态与结束" }
+  ],
+  "nodes": [
+    { "id": "game_server", "type": "backend", "label": "GameServer", "sublabel": "登录 / 匹配 / 生命周期", "stage": 0, "row": 0, "width": 190, "tag": "MatchManager 有；Ready 未接" },
+    { "id": "clients", "type": "frontend", "label": "Client A / B", "sublabel": "输入 / 场景 / 表现", "stage": 0, "row": 3, "width": 190, "tag": "Fusion 输入有；本地模拟仍在" },
+    { "id": "battle_server", "type": "backend", "label": "BattleServer.exe", "sublabel": "Unity Headless Server", "stage": 1, "row": 0, "width": 190, "tag": "仅有 Simulation 组件" },
+    { "id": "fusion_room", "type": "messagebus", "label": "Photon Fusion 房间", "sublabel": "roomId + joinToken", "stage": 2, "row": 0, "width": 190, "tag": "目标由 BattleServer 创建" },
+    { "id": "ready_gate", "type": "security", "label": "身份与 Ready", "sublabel": "Token / Slot / ClientReady", "stage": 2, "row": 2, "width": 190, "tag": "约定有；回调为空" },
+    { "id": "battle_session", "type": "backend", "label": "BattleSession", "sublabel": "服务器 Tick 驱动逻辑", "stage": 3, "row": 0, "width": 190, "tag": "业务逻辑有；宿主未接" },
+    { "id": "server_output", "type": "messagebus", "label": "服务器战斗输出", "sublabel": "Snapshot + TickResult + Result", "stage": 4, "row": 0, "width": 190, "tag": "快照字段与文档不一致" },
+    { "id": "client_view", "type": "frontend", "label": "客户端表现层", "sublabel": "状态 / 事件 / 结算", "stage": 4, "row": 3, "width": 190, "tag": "快照应用调用未发现" }
+  ],
+  "flows": [
+    { "from": "game_server", "to": "battle_server", "label": "启动", "classification": "matchId / roomId / token / 地址", "variant": "security", "route": "straight", "labelDy": -36 },
+    { "from": "battle_server", "to": "game_server", "label": "生命周期", "classification": "Ready / Failed / Finished；TCP", "variant": "security", "route": "top-channel", "labelDy": -36 },
+    { "from": "battle_server", "to": "fusion_room", "label": "建房", "classification": "Fusion host / roomId", "variant": "emphasis", "route": "straight", "labelDy": -36 },
+    { "from": "game_server", "to": "clients", "label": "BattleReady", "classification": "roomId / Slot / joinToken", "variant": "dashed", "route": "vertical-channel" },
+    { "from": "clients", "to": "fusion_room", "label": "加入", "classification": "roomId + joinToken", "variant": "dashed", "route": "straight", "labelDy": 36 },
+    { "from": "fusion_room", "to": "ready_gate", "label": "校验", "classification": "Connect / Join / bind", "variant": "dashed", "route": "vertical-channel" },
+    { "from": "ready_gate", "to": "battle_session", "label": "StartTick + 输入", "classification": "双方 Ready；Fusion Tick", "variant": "emphasis", "route": "straight", "labelDy": -36 },
+    { "from": "battle_session", "to": "server_output", "label": "输出", "classification": "Snapshot / TickResult / result", "variant": "emphasis", "route": "straight", "labelDy": -36 },
+    { "from": "server_output", "to": "client_view", "label": "同步", "classification": "状态 / 事件 / 结算", "variant": "dashed", "route": "vertical-channel" }
+  ],
+  "cards": [
+    { "dot": "emerald", "title": "可自洽的约定主链", "items": ["GameServer 匹配并启动 BattleServer", "BattleServer Ready 后客户端才收到 BattleReady", "双方合法加入并 ClientReady 后从 StartTick 驱动 BattleSession", "服务器快照驱动双方客户端表现"] },
+    { "dot": "rose", "title": "源码中的直接冲突", "items": ["文档要求 BattleFusionStateObject 有 StartTick、PlayerA、PlayerB；源码只有 SimulationTick、Phase、Outcome、Player、Opponent", "文档要求客户端只消费服务器结果；BattleSceneController 当前仍在客户端创建并 Tick BattleSession", "文档要求服务器 Fusion Tick 为唯一权威 Tick；BattleFusionServerSimulation 当前自增独立的 _simulationTick"] },
+    { "dot": "amber", "title": "未接线或未定义", "items": ["BattleReady、joinToken、controlToken、ClientReady、BattleStart、BattleFinished 的源码接线未发现", "OnConnectRequest、OnPlayerJoined、OnPlayerLeft 和 OnSceneLoadDone 当前为空实现", "BattleTickResult 的网络承载、客户端确认、超时清理和断线后的结束通知没有可核对的实现路径"] }
+  ]
+}

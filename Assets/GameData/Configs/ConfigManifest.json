@@ -1,0 +1,31 @@
+{
+  "TotalVersion": 2,
+  "ConfigEntries": [
+    {
+      "ConfigId": "TestItemConfig",
+      "AssetPath": "Configs/TestItemConfig",
+      "Version": 1
+    },
+    {
+      "ConfigId": "BattleCharacterConfig",
+      "AssetPath": "Configs/BattleCharacterConfig",
+      "Version": 1
+    },
+    {
+      "ConfigId": "BattleGlobalConfig",
+      "AssetPath": "Configs/BattleGlobalConfig",
+      "Version": 1
+    },
+    {
+      "ConfigId": "ItemConfig",
+      "AssetPath": "Configs/ItemConfig",
+      "Version": 1
+    },
+    {
+      "ConfigId": "CharacterCollectionConfig",
+      "AssetPath": "Configs/CharacterCollectionConfig",
+      "Version": 1
+    }
+  ],
+  "TotalCount": 5
+}
